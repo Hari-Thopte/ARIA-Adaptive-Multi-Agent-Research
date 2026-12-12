@@ -1,0 +1,10 @@
+{
+  "DemoResearcher": [
+    {
+      "id": "proj_demo",
+      "name": "General Research",
+      "description": "Default research workspace",
+      "createdAt": 1700000000000
+    }
+  ]
+}

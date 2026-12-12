@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARIA — Adaptive Research Intelligence Agent</title>
+<link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+<!-- Grain overlay -->
+<div id="grain" aria-hidden="true"></div>
+
+<!-- Custom cursor -->
+<div id="cursor" aria-hidden="true">
+  <div id="cursor-ring"></div>
+  <div id="cursor-dot"></div>
+  <div id="cursor-label">OPEN</div>
+</div>
+
+<!-- Top bar -->
+<header id="topbar">
+  <a href="#" id="back-btn" class="lbl box">RESEARCH HOME</a>
+  <div id="logo" aria-label="ARIA — Adaptive Research Intelligence Agent">
+    <span id="logo-line1">ADAPTIVE RESEARCH</span>
+    <span id="logo-line2">A · R · I · A</span>
+  </div>
+  <div id="topbar-right">
+    <div class="backend-status-pill offline" title="Backend Server Status">
+      <span class="status-dot"></span> <span class="status-text">Local Mode</span>
+    </div>
+    <button id="btn-browse-catalog" class="lbl box topbar-btn" title="Browse and select any of the 12 books">
+      📚 All Books (12)
+    </button>
+    <button id="settings-toggle-btn" class="lbl box topbar-btn" title="API Key & Retrieval Settings">
+      ⚙️ Settings
+    </button>
+    <button id="user-badge-btn" class="lbl box topbar-btn" title="Switch User Profile">
+      👤 <span id="active-user-name">DemoResearcher</span>
+    </button>
+    <button id="history-toggle-btn" class="lbl box topbar-btn" title="View Research History">
+      📜 History (<span id="history-badge-count">0</span>)
+    </button>
+  </div>
+</header>
+
+<!-- Subject / Discipline tabs -->
+<div id="tabs-nav">
+  <nav aria-label="Academic Disciplines">
+    <div id="tab-indicator"></div>
+    <button class="era-btn active" data-era="ALL">ALL</button>
+    <button class="era-btn" data-era="CS & AI">CS / AI / Data</button>
+    <button class="era-btn" data-era="HEALTHCARE">Healthcare & Life</button>
+    <button class="era-btn" data-era="CLIMATE">Climate & Energy</button>
+    <button class="era-btn" data-era="SOCIAL">Social Sciences</button>
+    <button class="era-btn" data-era="BUSINESS">Business & Econ</button>
+    <button class="era-btn" data-era="ENGINEERING">Physical Sciences</button>
+    <button class="era-btn" data-era="EMERGING">Interdisciplinary</button>
+  </nav>
+</div>
+
+<!-- Shelf -->
+<section id="shelf" aria-label="Module shelf">
+  <div id="stage"></div>
+</section>
+
+<!-- Play ring -->
+<div id="play-ring" aria-label="Open module" role="button" tabindex="-1">
+  <svg width="14" height="16" viewBox="0 0 14 16" fill="none">
+    <path d="M2 1.5L12.5 8L2 14.5V1.5Z" fill="currentColor"/>
+  </svg>
+</div>
+
+<!-- Caption -->
+<div id="caption" aria-live="polite">
+  <div class="cap-line" id="cap-title-wrap"><span id="cap-title"></span></div>
+  <div class="cap-line" id="cap-sub-wrap"><span id="cap-sub" class="lbl"></span></div>
+  <div class="cap-line" id="cap-year-wrap"><span id="cap-year"></span></div>
+  <button id="btn-open-active-module" class="btn-select-research" title="Open research inquiry for this book">
+    ✦ Research This Subject
+  </button>
+</div>
+
+<!-- Arrows -->
+<button id="arrow-prev" aria-label="Previous module">
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+    <polyline points="13,4 7,10 13,16" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="7" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>
+</button>
+<button id="arrow-next" aria-label="Next module">
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+    <polyline points="7,4 13,10 7,16" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="13" y1="10" x2="3" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>
+</button>
+
+<!-- Footer -->
+<footer id="footer">
+  <span class="lbl">© ARIA RESEARCH SYSTEM. ALL RIGHTS RESERVED.</span>
+  <span class="lbl">
+    <a href="https://github.com/" target="_blank" rel="noopener">GH</a>
+    /
+    <a href="https://discord.com/" target="_blank" rel="noopener">DC</a>
+  </span>
+</footer>
+
+<!-- ── RESEARCH TOPIC PROMPT MODAL ── -->
+<div id="research-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-subject-title">
+  <div class="research-dialog">
+    <button class="modal-close-btn" id="modal-close" aria-label="Close dialog">✕</button>
+
+    <div class="modal-badge-row">
+      <span class="modal-cat-tag" id="modal-category">REPRESENTATION</span>
+      <div class="modal-user-pill">
+        <span>👤 User: <strong id="modal-user-display">DemoResearcher</strong></span>
+        <button id="modal-switch-user-btn" type="button">(Switch)</button>
+      </div>
+    </div>
+
+    <!-- Interactive Book Switcher Dropdown inside the modal -->
+    <div style="margin: 8px 0 10px 0; background: rgba(31,63,176,0.05); border: 1px solid rgba(31,63,176,0.18); border-radius: 6px; padding: 8px 10px;">
+      <label for="modal-film-select" style="display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--cobalt); margin-bottom:4px;">
+        📖 Active Academic Module (Switch Book):
+      </label>
+      <select id="modal-film-select" style="width:100%; border:1px solid var(--rule); border-radius:4px; background:#fff; height:32px; padding:0 8px; font-family:'Inter Tight',sans-serif; font-size:12px; font-weight:600; color:var(--ink); cursor:pointer;">
+      </select>
+    </div>
+
+    <h2 class="modal-title" id="modal-subject-title">Noon in Latent Space</h2>
+    <div class="modal-sub" id="modal-subject-sub">HIGH-DIMENSIONAL EMBEDDINGS · 112 PAGES (2021)</div>
+
+    <div class="modal-prompt-label">
+      <span>🎯 Focus Research Area</span>
+    </div>
+    <p class="modal-prompt-desc">
+      Select a curated research pathway below, or enter your own custom question/thesis for ARIA to analyze:
+    </p>
+
+    <!-- Quick topic chips -->
+    <div class="topic-chips" id="topic-chips-container">
+      <!-- Injected dynamically -->
+    </div>
+
+    <div class="modal-prompt-label">
+      <span>✍️ Custom Research Question / Scope</span>
+    </div>
+    <textarea id="modal-query-input" class="custom-query-box" placeholder="e.g. How does posterior collapse happen during policy sharing, and what are the best mitigation strategies?"></textarea>
+
+    <div class="modal-actions">
+      <button class="btn-generate btn-gen-notes" id="btn-submit-notes">
+        ✦ Generate Study Notes
+      </button>
+      <button class="btn-generate btn-gen-pro" id="btn-submit-pro">
+        ◼ Generate Professional Report
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── RESEARCH PROGRESS OVERLAY ── -->
+<div id="research-progress-overlay" aria-live="assertive">
+  <div class="progress-card">
+    <div class="pulsing-orb"></div>
+    <h3 class="progress-title">ARIA Research Synthesis</h3>
+    <p class="progress-subtitle" id="progress-query-desc">Investigating multi-agent domain foundations...</p>
+    <div class="progress-steps">
+      <div class="progress-step done" id="pstep-1">
+        <span class="step-icon">✓</span>
+        <span>Parsing domain mechanics & objective formulations</span>
+      </div>
+      <div class="progress-step" id="pstep-2">
+        <span class="step-icon">⋯</span>
+        <span>Modeling multi-agent consensus dynamics</span>
+      </div>
+      <div class="progress-step" id="pstep-3">
+        <span class="step-icon">⋯</span>
+        <span>Synthesizing empirical papers & learning milestones</span>
+      </div>
+      <div class="progress-step" id="pstep-4">
+        <span class="step-icon">⋯</span>
+        <span>Formatting aesthetic notes & flashcards</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── HISTORY BACKDROP ── -->
+<div id="history-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+
+<!-- ── ACCOUNT SWITCHER MODAL ── -->
+<div id="account-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+  <div class="research-dialog" style="max-width: 520px;">
+    <button class="modal-close-btn" id="account-modal-close" aria-label="Close dialog">✕</button>
+    <div class="modal-badge-row">
+      <span class="modal-cat-tag">PROFILES & ACCOUNTS</span>
+    </div>
+    <h2 class="modal-title" id="account-modal-title" style="font-size: 24px; margin-bottom: 4px;">Research Accounts & Projects</h2>
+
+    <!-- Segmented Navigation Tabs -->
+    <div style="display:flex;border-bottom:1.5px solid var(--rule);margin:14px 0 16px;gap:8px;">
+      <button id="acc-tab-profiles" class="hist-filter-pill active" style="border:none;border-bottom:2px solid var(--cobalt);border-radius:0;background:none;padding:6px 12px;font-family:'Inter Tight',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;">👥 Profiles</button>
+      <button id="acc-tab-login" class="hist-filter-pill" style="border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:6px 12px;font-family:'Inter Tight',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;">🔐 Real Login</button>
+      <button id="acc-tab-projects" class="hist-filter-pill" style="border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:6px 12px;font-family:'Inter Tight',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;">📁 Projects</button>
+    </div>
+
+    <!-- Section 1: Profiles -->
+    <div id="acc-view-profiles">
+      <p class="modal-prompt-desc" style="font-size: 12px; margin-bottom: 12px;">
+        Manage isolated learning profiles, past research sessions, and topic histories.
+      </p>
+      <div id="account-cards-list" class="account-cards-list"></div>
+      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule);">
+        <div class="modal-prompt-label" style="font-size: 11px; margin-bottom: 8px;">
+          <span>+ Add New Research Profile</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="new-account-name" class="custom-query-box" style="margin-bottom: 0; min-height: 38px; height: 38px; padding: 8px 12px; font-size: 12px;" placeholder="e.g. Lab Machine 2, Student Profile" />
+          <button id="btn-add-account" class="lbl box topbar-btn" style="height: 38px; padding: 0 16px; background: var(--cobalt); color: #fff; border-color: var(--cobalt);">+ ADD</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Real Login & Register -->
+    <div id="acc-view-login" style="display:none;">
+      <p class="modal-prompt-desc" style="font-size: 12px; margin-bottom: 14px;">
+        Server-side salted PBKDF2 authentication with session tokens.
+      </p>
+      <div id="auth-status-banner" style="display:none;padding:10px 14px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:4px;margin-bottom:14px;font-size:12px;color:#065F46;">
+        <span id="auth-status-text">Authenticated as <strong>Researcher</strong></span>
+        <button id="btn-auth-logout" style="margin-left:12px;padding:2px 8px;background:#fff;border:1px solid #A7F3D0;border-radius:3px;font-size:11px;cursor:pointer;color:#065F46;">Sign Out</button>
+      </div>
+      <div id="auth-form-fields" style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;margin-bottom:4px;text-transform:uppercase;">Username</label>
+          <input type="text" id="auth-input-user" class="custom-query-box" style="margin-bottom:0;min-height:36px;height:36px;padding:8px 12px;font-size:12px;" placeholder="Researcher username" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;margin-bottom:4px;text-transform:uppercase;">Password</label>
+          <input type="password" id="auth-input-pass" class="custom-query-box" style="margin-bottom:0;min-height:36px;height:36px;padding:8px 12px;font-size:12px;" placeholder="Password (min 12 characters)" />
+        </div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button id="btn-auth-login" class="lbl box topbar-btn" style="flex:1;height:36px;background:var(--cobalt);color:#fff;border-color:var(--cobalt);">Login</button>
+          <button id="btn-auth-register" class="lbl box topbar-btn" style="flex:1;height:36px;background:#fff;">Register Account</button>
+        </div>
+        <div id="auth-msg" style="font-size:11px;margin-top:4px;min-height:16px;"></div>
+      </div>
+    </div>
+
+    <!-- Section 3: Saved Projects -->
+    <div id="acc-view-projects" style="display:none;">
+      <p class="modal-prompt-desc" style="font-size: 12px; margin-bottom: 12px;">
+        Group your academic research notes and literature surveys into organized project workspaces.
+      </p>
+      <div id="projects-list-container" style="display:flex;flex-direction:column;gap:8px;max-height:180px;overflow-y:auto;"></div>
+      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule);">
+        <div class="modal-prompt-label" style="font-size: 11px; margin-bottom: 8px;">
+          <span>+ Create Research Project</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input type="text" id="new-project-name" class="custom-query-box" style="margin-bottom:0;min-height:36px;height:36px;padding:8px 12px;font-size:12px;" placeholder="Project title (e.g. Distributed Consensus Systems)" />
+          <input type="text" id="new-project-desc" class="custom-query-box" style="margin-bottom:0;min-height:36px;height:36px;padding:8px 12px;font-size:12px;" placeholder="Short description / research scope" />
+          <button id="btn-create-project" class="lbl box topbar-btn" style="height:34px;background:var(--cobalt);color:#fff;border-color:var(--cobalt);">Create Project</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ALL BOOKS BROWSER MODAL ── -->
+<div id="catalog-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="catalog-modal-title">
+  <div class="research-dialog" style="max-width: 820px; width: 92%;">
+    <button class="modal-close-btn" id="catalog-modal-close" aria-label="Close dialog">✕</button>
+    <div class="modal-badge-row">
+      <span class="modal-cat-tag">ACADEMIC LIBRARY CATALOG (12 MODULES)</span>
+    </div>
+    <h2 class="modal-title" id="catalog-modal-title" style="font-size: 22px; margin-bottom: 4px;">Select Any Academic Subject</h2>
+    <p class="modal-prompt-desc" style="margin-bottom: 14px;">
+      Click any module below to immediately select it on the shelf and formulate research notes:
+    </p>
+    <div id="catalog-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; max-height: 440px; overflow-y: auto; padding: 2px;">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+</div>
+
+<!-- ── API & RETRIEVAL SETTINGS MODAL ── -->
+<div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+  <div class="research-dialog" style="max-width: 520px;">
+    <button class="modal-close-btn" id="settings-modal-close" aria-label="Close dialog">✕</button>
+    <div class="modal-badge-row">
+      <span class="modal-cat-tag">RETRIEVAL & INTELLIGENCE CONFIG</span>
+    </div>
+    <h2 class="modal-title" id="settings-modal-title" style="font-size: 24px; margin-bottom: 4px;">API & Literature Engine</h2>
+    <p class="modal-prompt-desc" style="margin-bottom: 16px;">
+      Configure real-time paper retrieval from arXiv and Claude neural synthesis.
+    </p>
+
+    <!-- Backend Status Banner -->
+    <div style="background: rgba(31,63,176,0.06); border: 1px solid rgba(31,63,176,0.2); border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; font-size: 12px; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-weight: 600; color: var(--ink); margin-bottom: 2px;">Backend Server Status: <span id="settings-server-status" style="color: #10B981;">Online (Local Mode)</span></div>
+        <div style="color: var(--muted); font-size: 11px;" id="settings-server-details">Node.js / Python REST API + SSE Streaming</div>
+      </div>
+      <button id="settings-btn-test-conn" class="lbl box" style="height: 26px; font-size: 9px; cursor: pointer;">Test Ping</button>
+    </div>
+
+    <!-- Anthropic API Key & Server Env Var -->
+    <div style="margin-bottom: 16px;">
+      <div class="modal-prompt-label" style="font-size: 11px; margin-bottom: 6px;">
+        <span>🔑 Anthropic Claude Configuration</span>
+      </div>
+      <p style="font-size: 11px; color: var(--muted); margin-bottom: 8px;">
+        Production recommendation: set <code>ANTHROPIC_API_KEY</code> and configurable <code>ANTHROPIC_MODEL</code> in your server environment. You can also provide a session override key below:
+      </p>
+      <input type="password" id="settings-api-key-input" class="custom-query-box" style="margin-bottom: 8px; min-height: 38px; height: 38px; padding: 8px 12px; font-size: 12px; font-family: monospace;" placeholder="sk-ant-api03-..." />
+      <div style="display:flex; gap:8px;">
+        <button id="settings-btn-save-key" class="lbl box" style="height: 30px; background: var(--cobalt); color: #fff; border-color: var(--cobalt); cursor: pointer;">Save API Key</button>
+        <button id="settings-btn-clear-key" class="lbl box" style="height: 30px; background: #fff; cursor: pointer;">Clear Key</button>
+      </div>
+    </div>
+
+    <!-- arXiv Retrieval Toggle -->
+    <div style="border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 14px;">
+      <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none;">
+        <input type="checkbox" id="settings-arxiv-toggle" checked style="width: 16px; height: 16px; accent-color: var(--cobalt);" />
+        <div>
+          <div style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 12px; color: var(--ink);">Real arXiv Literature Search</div>
+          <div style="font-size: 11px; color: var(--muted);">Queries export.arxiv.org API for peer-reviewed citations, authors, and preprints</div>
+        </div>
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- ── HISTORY DRAWER ── -->
+<aside id="history-drawer" aria-label="Research History Drawer">
+  <div class="drawer-header">
+    <span class="drawer-title">📜 Research Archives</span>
+    <button class="drawer-close" id="drawer-close" aria-label="Close history">✕</button>
+  </div>
+  
+  <div class="drawer-filter-bar">
+    <div class="drawer-tabs-row">
+      <div class="hist-filter-pill-group">
+        <button class="hist-tab-btn active" id="hist-tab-active-user">👤 <span id="drawer-user-name">DemoResearcher</span></button>
+        <button class="hist-tab-btn" id="hist-tab-all">All Accounts</button>
+      </div>
+      <button class="hist-switch-user-link" id="drawer-switch-user-btn">Switch Account</button>
+    </div>
+    <input type="text" id="hist-search-input" class="hist-search-box" placeholder="🔍 Search past inquiries or topics..." />
+  </div>
+
+  <div class="history-list" id="drawer-history-list">
+    <!-- Injected dynamically -->
+  </div>
+
+  <div class="drawer-footer-actions" style="padding:12px 16px;border-top:1.5px solid var(--rule);background:#F7F5F0;display:flex;flex-wrap:wrap;gap:6px;">
+    <button id="btn-export-all-history" class="topbar-btn" title="Export all research notes as JSON" style="flex:1 1 45%;background:#fff;border:1px solid var(--rule);padding:6px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">📥 Export JSON</button>
+    <button id="btn-export-all-md" class="topbar-btn" title="Export all research history as Markdown" style="flex:1 1 45%;background:#fff;border:1px solid var(--rule);padding:6px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">📄 Export MD</button>
+    <button id="btn-export-all-bib" class="topbar-btn" title="Export all research history citations as BibTeX" style="flex:1 1 45%;background:#fff;border:1px solid var(--rule);padding:6px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">📜 Export BibTeX</button>
+    <button id="btn-reset-demo" class="topbar-btn" title="Restore curated demo research showcase" style="flex:1 1 45%;background:#fff;border:1px solid #93c5fd;color:#1d4ed8;padding:6px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">🔄 Reset Demo</button>
+    <button id="btn-clear-all-history" class="topbar-btn" title="Clear all search and research history" style="flex:1 1 100%;background:#fff;border:1px solid #f87171;color:#dc2626;padding:6px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">🗑 Clear All</button>
+  </div>
+</aside>
+
+<!-- Include Storage Engine -->
+<script src="storage-templates.js"></script>
+<script src="storage-exporters.js"></script>
+<script src="storage.js"></script>
+<script src="index-app.js"></script>
+</body>
+</html>

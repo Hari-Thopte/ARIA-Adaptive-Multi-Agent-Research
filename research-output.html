@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARIA — Noon in Latent Space</title>
+  <link rel="stylesheet" href="research-output.css">
+</head>
+
+<body data-mode="notes">
+
+  <!-- Grain overlay -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ── TOP BAR ── -->
+  <header class="topbar" role="banner">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a href="index.html" class="back-link">← Bookshelf</a>
+        <button id="user-badge-btn" class="topbar-btn"
+          style="background:#fff;border:1px solid var(--rule);padding:4px 10px;border-radius:3px;font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">
+          👤 <span id="active-user-name">DemoResearcher</span>
+        </button>
+        <button id="history-toggle-btn" class="topbar-btn"
+          style="background:#fff;border:1px solid var(--rule);padding:4px 10px;border-radius:3px;font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">
+          📜 History (<span id="history-badge-count">0</span>)
+        </button>
+      </div>
+
+      <div class="aria-logo" aria-label="ARIA">
+        <span class="aria-logo-sub">ADAPTIVE RESEARCH</span>
+        <span class="aria-logo-en">A · R · I · A</span>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="btn-export-bib" class="topbar-btn" title="Cite in BibTeX format"
+          style="background:#fff;border:1px solid var(--rule);padding:4px 10px;border-radius:3px;font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;">
+          <span>📜</span> Cite (BibTeX)
+        </button>
+        <button id="btn-export-md" class="topbar-btn" title="Download clean GitHub Flavored Markdown"
+          style="background:#fff;border:1px solid var(--rule);padding:4px 10px;border-radius:3px;font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;">
+          <span>📄</span> Export MD
+        </button>
+        <button id="btn-export-docx" class="topbar-btn" title="Download Word DOCX Document"
+          style="background:#fff;border:1px solid var(--rule);padding:4px 10px;border-radius:3px;font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;">
+          <span>📘</span> DOCX
+        </button>
+        <button id="btn-export-pdf" class="topbar-btn" title="Print or Save as Academic PDF"
+          style="background:#fff;border:1px solid var(--rule);padding:4px 10px;border-radius:3px;font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;">
+          <span>🖨️</span> PDF
+        </button>
+        <div class="backend-status-pill offline" title="Backend Server Status">
+          <span class="status-dot"></span> <span class="status-text">Local Mode</span>
+        </div>
+        <div class="toggle-group" role="group" aria-label="Display mode">
+          <button class="toggle-btn active" id="btn-notes" aria-pressed="true" onclick="setMode('notes')">✦ Study
+            Notes</button>
+          <button class="toggle-btn" id="btn-pro" aria-pressed="false" onclick="setMode('pro')">◼ Professional</button>
+        </div>
+      </div>
+  </header>
+
+  <!-- ── MAIN ── -->
+  <main>
+
+    <!-- Module header -->
+    <div class="module-header">
+      <div class="module-badge" id="module-badge-el">Module 05</div>
+      <div>
+        <span class="module-title"><span class="module-title-wrap" id="module-title-el">Noon in Latent
+            Space</span></span>
+      </div>
+      <div class="module-subtitle" id="module-subtitle-el">REPRESENTATION · HIGH-DIMENSIONAL EMBEDDINGS</div>
+      <div class="module-meta" id="module-meta-el">
+        <span id="meta-year">2021</span><span class="meta-dot">·</span>
+        <span id="meta-cat">Representation</span><span class="meta-dot">·</span>
+        <span id="meta-pages">112 Pages</span><span class="meta-dot">·</span>
+        <span id="meta-user">Researched for DemoResearcher</span><span class="meta-dot">·</span>
+        <span id="meta-model"
+          style="font-weight:600;color:var(--cobalt);background:rgba(0,47,167,0.08);padding:2px 8px;border-radius:10px;font-size:11px;">arXiv
+          Academic Grounding</span>
+        <span id="meta-fallback" class="fallback-badge"
+          style="display:none;font-weight:600;color:#B45309;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);padding:2px 8px;border-radius:10px;font-size:11px;">⚠️
+          No Sources Found</span>
+        <span id="meta-quality" class="quality-badge"
+          style="display:none;font-weight:600;color:#047857;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);padding:2px 8px;border-radius:10px;font-size:11px;">🏆
+          Quality Score: 92/100 · Tier 1</span>
+        <span id="meta-metrics" class="quality-badge"
+          style="display:none;font-weight:600;color:var(--cobalt);background:rgba(0,47,167,0.06);border:1px solid rgba(0,47,167,0.2);padding:2px 8px;border-radius:10px;font-size:11px;"></span>
+      </div>
+
+      <!-- Targeted research inquiry banner -->
+      <div class="topic-focus-banner" id="topic-focus-banner">
+        <span class="focus-label">🎯 Focus Query:</span>
+        <span class="focus-query" id="focus-query-text">Variational Autoencoders & Disentangled Manifolds</span>
+      </div>
+
+      <hr class="module-header-rule" />
+    </div>
+
+    <!-- Sections -->
+    <div class="sections-list">
+
+      <!-- ── SECTION 1: OVERVIEW ── -->
+      <article class="section-card s1">
+        <div class="section-title">
+          <span class="section-icon">🧠</span>
+          <div>
+            <div class="section-num">01 /</div>
+            <div class="section-title-text">Overview</div>
+          </div>
+        </div>
+
+        <div class="content-body">
+          <p>
+            At the heart of modern deep learning lies a deceptively simple idea: rather than processing raw,
+            high-dimensional data directly, neural networks learn to compress experience into <span class="hl">latent
+              representations</span> — dense, structured geometries where meaning lives. In multi-agent systems, these
+            representations become a shared lingua franca, allowing agents to coordinate, predict, and reason about one
+            another without ever exchanging raw observations.
+          </p>
+          <p>
+            The noon metaphor is deliberate. Just as noon is the moment when shadows are shortest and light most direct,
+            the <span class="hl">latent space</span> is a moment of maximum clarity — a compressed projection of reality
+            that strips away redundancy while preserving the structure needed for intelligent action. Understanding this
+            space is foundational to building agents that generalise, communicate, and adapt.
+          </p>
+
+          <div class="callout">
+            <div class="callout-label">Key Concept</div>
+            <div class="callout-text">A <strong>latent space</strong> is a compressed, continuous representation learned
+              by a neural network where similar inputs cluster together. Distances and directions in this space carry
+              semantic meaning, enabling interpolation, analogy, and structured generation.</div>
+          </div>
+
+          <div class="tags">
+            <span class="tag">representation learning</span>
+            <span class="tag">embeddings</span>
+            <span class="tag">dimensionality reduction</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="wavy-sep" aria-hidden="true">✦ ✦ ✦ ✦ ✦</div>
+
+      <!-- ── SECTION: VISUAL ARCHITECTURE & FLOW DIAGRAM ── -->
+      <article class="section-card s-diagram">
+        <div class="section-title">
+          <span class="section-icon">🗺️</span>
+          <div>
+            <div class="section-num">02 /</div>
+            <div class="section-title-text" id="diag-section-title">System Architecture & Multi-Agent Dynamics</div>
+          </div>
+        </div>
+
+        <div class="content-body">
+          <p id="diag-section-desc">
+            In multi-agent systems, agents cannot simply exchange raw observations due to communication constraints and
+            partial observability. Instead, as visualized below, each agent encodes its state into a <span
+              class="hl">compact latent code</span>, transmits it through an attention-gated bottleneck, and converges
+            on an overlapping consensus manifold:
+          </p>
+
+          <div class="diagram-container">
+            <!-- Responsive SVG Flowchart & Venn Diagram -->
+            <div class="diagram-svg-wrap">
+              <svg viewBox="0 0 820 320" width="100%" height="auto" style="max-width:820px; display:block;"
+                xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="gradAgent1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFE4E8" />
+                    <stop offset="100%" stop-color="#FFCCD5" />
+                  </linearGradient>
+                  <linearGradient id="gradAgent2" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#E4F0FF" />
+                    <stop offset="100%" stop-color="#CCE2FF" />
+                  </linearGradient>
+                  <linearGradient id="gradShared" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFF9E6" />
+                    <stop offset="100%" stop-color="#FFEBB3" />
+                  </linearGradient>
+                  <marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6"
+                    orient="auto-start-reverse">
+                    <path d="M 0 1 L 8 5 L 0 9 z" class="diag-arrow-head" />
+                  </marker>
+                  <marker id="arr-dash" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6"
+                    orient="auto-start-reverse">
+                    <path d="M 0 1 L 8 5 L 0 9 z" class="diag-feedback-head" />
+                  </marker>
+                </defs>
+
+                <!-- TOP ROW: SYSTEM COMMUNICATION FLOW -->
+                <!-- Box 1 -->
+                <rect x="40" y="20" width="190" height="74" class="diag-agent1-box" />
+                <text id="diag-box1-title" x="135" y="48" class="diag-agent1-title" text-anchor="middle">Agent 1 (Policy
+                  π₁)</text>
+                <text id="diag-box1-sub" x="135" y="70" class="diag-agent1-sub" text-anchor="middle">State o₁ → Encoder
+                  E(o₁)</text>
+
+                <!-- Arrow 1 -> Channel -->
+                <path d="M 230 57 L 295 57" class="diag-arrow" marker-end="url(#arr)" />
+                <text id="diag-arrow1-lbl" x="262" y="47" class="diag-arrow-lbl" text-anchor="middle">Code z₁</text>
+
+                <!-- Center Channel Capsule -->
+                <rect x="295" y="14" width="230" height="86" class="diag-bottle-box" />
+                <text id="diag-bottle-title" x="410" y="43" class="diag-bottle-title" text-anchor="middle">⚡ Attention
+                  Latent Bottleneck</text>
+                <text id="diag-bottle-code" x="410" y="63" class="diag-bottle-code" text-anchor="middle">z_shared ∈
+                  ℝ^k</text>
+                <text id="diag-bottle-sub" x="410" y="82" class="diag-bottle-sub" text-anchor="middle">Disentangled
+                  Cross-Attention Channel</text>
+
+                <!-- Channel -> Box 2 -->
+                <path d="M 525 57 L 590 57" class="diag-arrow" marker-end="url(#arr)" />
+                <text id="diag-arrow2-lbl" x="557" y="47" class="diag-arrow-lbl" text-anchor="middle">Code z₂</text>
+
+                <!-- Box 2 -->
+                <rect x="590" y="20" width="190" height="74" class="diag-agent2-box" />
+                <text id="diag-box2-title" x="685" y="48" class="diag-agent2-title" text-anchor="middle">Agent 2 (Policy
+                  π₂)</text>
+                <text id="diag-box2-sub" x="685" y="70" class="diag-agent2-sub" text-anchor="middle">State o₂ → Decoder
+                  D(z)</text>
+
+                <!-- Feedback Loop Arrow (Bottom Curve) -->
+                <path d="M 685 94 C 685 152, 135 152, 135 94" fill="none" class="diag-feedback-arrow"
+                  marker-end="url(#arr-dash)" />
+
+                <!-- Solid pill background under feedback text to eliminate ANY line collision -->
+                <rect id="diag-feedback-pill" x="160" y="139" width="500" height="26" rx="13"
+                  class="diag-feedback-pill" />
+                <text id="diag-feedback-lbl" x="410" y="156" class="diag-feedback-lbl" text-anchor="middle">↺
+                  Multi-Agent Policy Gradient Feedback ∇_θ J(θ)</text>
+
+                <!-- DIVIDER LINE -->
+                <line x1="30" y1="180" x2="790" y2="180" class="diag-divider" stroke-width="1" />
+
+                <!-- BOTTOM ROW: NON-OVERLAPPING VENN MANIFOLD -->
+                <!-- Left Badge Card -->
+                <rect x="30" y="204" width="190" height="74" class="diag-side-box" />
+                <text id="diag-side1-title" x="125" y="234" class="diag-side-title" fill="#8C5311"
+                  text-anchor="middle">Decentralized Observation</text>
+                <text id="diag-side1-sub" x="125" y="256" class="diag-side-sub" text-anchor="middle">Private Latent
+                  Features (o₁)</text>
+
+                <!-- Center Venn Circle 1 -->
+                <circle cx="335" cy="241" r="70" class="diag-venn-c1" />
+                <text id="diag-venn1-title" x="295" y="238" class="diag-venn-lbl1" text-anchor="middle">Agent 1</text>
+                <text id="diag-venn1-sub" x="295" y="255" class="diag-venn-sub1" text-anchor="middle">Space (o₁)</text>
+
+                <!-- Center Venn Circle 2 -->
+                <circle cx="485" cy="241" r="70" class="diag-venn-c2" />
+                <text id="diag-venn2-title" x="525" y="238" class="diag-venn-lbl2" text-anchor="middle">Agent 2</text>
+                <text id="diag-venn2-sub" x="525" y="255" class="diag-venn-sub2" text-anchor="middle">Space (o₂)</text>
+
+                <!-- Overlap Highlight (Consensus Manifold) -->
+                <ellipse cx="410" cy="241" rx="42" ry="56" class="diag-venn-overlap" />
+                <text id="diag-overlap-title" x="410" y="237" class="diag-venn-lbloverlap"
+                  text-anchor="middle">Consensus</text>
+                <text id="diag-overlap-sub" x="410" y="253" class="diag-venn-suboverlap" text-anchor="middle">z₁ ∩
+                  z₂</text>
+
+                <!-- Orbiting Consensus Tokens -->
+                <circle cx="405" cy="204" r="4.5" class="diag-token1" />
+                <circle cx="415" cy="278" r="4.5" class="diag-token2" />
+
+                <!-- Right Badge Card -->
+                <rect x="600" y="204" width="190" height="74" class="diag-side-box" />
+                <text id="diag-side2-title" x="695" y="234" class="diag-side-title" fill="#154B99"
+                  text-anchor="middle">Mutual Coordination</text>
+                <text id="diag-side2-sub" x="695" y="256" class="diag-side-sub" text-anchor="middle">Emergent Language
+                  Space (o₂)</text>
+              </svg>
+            </div>
+
+            <!-- Beautiful, Crystal-Clear Mathematical Formulation Card -->
+            <div class="formula-card">
+              <div class="formula-header">
+                <span class="formula-badge" id="formula-badge">MATHEMATICAL FOUNDATION</span>
+                <span class="formula-title-text" id="formula-title-text">Multi-Agent Coordination Equilibrium</span>
+              </div>
+
+              <!-- Mathematical Equation Display -->
+              <div class="math-display-container">
+                <div class="math-equation" id="formula-math-display">
+                  <span class="m-op">max</span><span class="m-sub">θ</span>
+                  <span class="m-sp">&nbsp;</span>
+                  <span class="m-bb">𝔼</span>
+                  <span class="m-bracket">[</span>
+                  <span class="m-sig-wrap">
+                    <span class="m-sig-sup">T</span>
+                    <span class="m-sig">∑</span>
+                    <span class="m-sig-sub">t=0</span>
+                  </span>
+                  <span class="m-term">γ<sup>t</sup> r<sub>t</sub></span>
+                  <span class="m-bracket">]</span>
+                  <span class="m-op">&nbsp;+&nbsp;</span>
+                  <span class="m-param">β</span>
+                  <span class="m-op">·</span>
+                  <span class="m-cal">𝕀</span>
+                  <span class="m-bracket">(</span>
+                  <span class="m-var">z<sub>1</sub></span>
+                  <span class="m-op">;</span>
+                  <span class="m-var">z<sub>2</sub></span>
+                  <span class="m-op">|</span>
+                  <span class="m-var">s<sub>t</sub></span>
+                  <span class="m-bracket">)</span>
+                </div>
+              </div>
+
+              <!-- Two-Column Term Explanations -->
+              <div class="formula-breakdown-grid">
+                <div class="f-term-box">
+                  <div class="f-term-tag" id="f-term1-tag">Term 1 · Task Performance Objective</div>
+                  <div class="f-term-expr" id="f-term1-expr">𝔼 [ ∑<sub>t=0</sub><sup>T</sup> γ<sup>t</sup>
+                    r<sub>t</sub> ]</div>
+                  <div class="f-term-desc" id="f-term1-desc">Expected discounted cumulative team reward under joint
+                    decentralized policy parameters θ.</div>
+                </div>
+                <div class="f-term-box">
+                  <div class="f-term-tag" id="f-term2-tag">Term 2 · Mutual Information Regularizer</div>
+                  <div class="f-term-expr" id="f-term2-expr">β · 𝕀(z₁ ; z₂ | s<sub>t</sub>)</div>
+                  <div class="f-term-desc" id="f-term2-desc">Information bottleneck penalty weighted by temperature β,
+                    aligning agent latent codes into shared consensus manifold.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="wavy-sep" aria-hidden="true">✦ ✦ ✦ ✦ ✦</div>
+
+      <!-- ── SECTION 3: CORE CONCEPTS ── -->
+      <article class="section-card s2">
+        <div class="section-title">
+          <span class="section-icon">📌</span>
+          <div>
+            <div class="section-num">03 /</div>
+            <div class="section-title-text">Core Concepts</div>
+          </div>
+        </div>
+
+        <div class="content-body">
+          <div class="cards-grid">
+            <div class="concept-card">
+              <div class="concept-num">CONCEPT 01</div>
+              <div class="concept-name"><span class="concept-bullet">◆</span>Embedding</div>
+              <div class="concept-def">Mapping discrete tokens — words, states, actions — to continuous vectors in
+                high-dimensional space. Embeddings allow symbolic structures to participate in gradient-based learning.
+              </div>
+            </div>
+            <div class="concept-card">
+              <div class="concept-num">CONCEPT 02</div>
+              <div class="concept-name"><span class="concept-bullet">◆</span>Manifold</div>
+              <div class="concept-def">The lower-dimensional surface that high-dimensional data clusters around.
+                Manifold hypothesis: real-world data, though nominally high-dimensional, lives near a much
+                lower-dimensional structure.</div>
+            </div>
+            <div class="concept-card">
+              <div class="concept-num">CONCEPT 03</div>
+              <div class="concept-name"><span class="concept-bullet">◆</span>Interpolation</div>
+              <div class="concept-def">Smoothly traversing the latent space between two encoded points produces
+                semantically valid intermediate outputs — a hallmark of a well-structured representation.</div>
+            </div>
+            <div class="concept-card">
+              <div class="concept-num">CONCEPT 04</div>
+              <div class="concept-name"><span class="concept-bullet">◆</span>Disentanglement</div>
+              <div class="concept-def">Separating independent generative factors into distinct latent dimensions, so
+                that varying one dimension changes exactly one aspect of the output — colour, pose, identity, etc.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="wavy-sep" aria-hidden="true">✦ ✦ ✦ ✦ ✦</div>
+
+      <!-- ── SECTION 4: LEARNING PATHWAY ── -->
+      <article class="section-card s3">
+        <div class="section-title">
+          <span class="section-icon">📊</span>
+          <div>
+            <div class="section-num">04 /</div>
+            <div class="section-title-text">Learning Pathway</div>
+          </div>
+        </div>
+
+        <div class="content-body">
+          <div class="timeline">
+
+            <div class="timeline-step ts1">
+              <div class="step-connector">
+                <div class="step-num-circle">1</div>
+                <div class="step-line"></div>
+              </div>
+              <div class="step-body">
+                <div class="step-label">Understand vector spaces and linear algebra basics <span
+                    class="arrow-accent">→</span> foundation for all geometric intuition</div>
+                <span class="step-tag">Prerequisite</span>
+              </div>
+            </div>
+
+            <div class="timeline-step ts2">
+              <div class="step-connector">
+                <div class="step-num-circle">2</div>
+                <div class="step-line"></div>
+              </div>
+              <div class="step-body">
+                <div class="step-label">Study autoencoders and their reconstruction objectives <span
+                    class="arrow-accent">→</span> bottleneck compression, encoder/decoder architecture</div>
+                <span class="step-tag">Week 1</span>
+              </div>
+            </div>
+
+            <div class="timeline-step ts3">
+              <div class="step-connector">
+                <div class="step-num-circle">3</div>
+                <div class="step-line"></div>
+              </div>
+              <div class="step-body">
+                <div class="step-label">Explore Variational Autoencoders (VAEs) and the ELBO loss <span
+                    class="arrow-accent">→</span> probabilistic latent spaces, KL regularisation</div>
+                <span class="step-tag">Week 2</span>
+              </div>
+            </div>
+
+            <div class="timeline-step ts4">
+              <div class="step-connector">
+                <div class="step-num-circle">4</div>
+                <div class="step-line"></div>
+              </div>
+              <div class="step-body">
+                <div class="step-label">Apply to multi-agent communication protocols <span class="arrow-accent">→</span>
+                  emergent language, shared latent codes</div>
+                <span class="step-tag">Week 3</span>
+              </div>
+            </div>
+
+            <div class="timeline-step ts5">
+              <div class="step-connector">
+                <div class="step-num-circle">5</div>
+                <!-- no line after last -->
+                <div style="flex:1"></div>
+              </div>
+              <div class="step-body">
+                <div class="step-label">Research disentangled representation methods <span class="arrow-accent">→</span>
+                  β-VAE, FactorVAE, MIG metric</div>
+                <span class="step-tag">Week 4</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </article>
+
+      <div class="wavy-sep" aria-hidden="true">✦ ✦ ✦ ✦ ✦</div>
+
+      <!-- ── SECTION 5: RESEARCH PAPERS ── -->
+      <article class="section-card s4">
+        <div class="section-title">
+          <span class="section-icon">🔗</span>
+          <div>
+            <div class="section-num">05 /</div>
+            <div class="section-title-text">Key Research Papers</div>
+          </div>
+        </div>
+
+        <div class="content-body">
+          <div class="papers-list">
+
+            <div class="paper-card">
+              <div class="paper-index">[1]</div>
+              <div class="paper-body">
+                <div class="paper-title"><span class="paper-icon">🔗</span> Auto-Encoding Variational Bayes</div>
+                <div class="paper-meta">
+                  Kingma &amp; Welling
+                  <span class="meta-dot">·</span>
+                  2013
+                  <span class="paper-badge">Foundational</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="paper-card">
+              <div class="paper-index">[2]</div>
+              <div class="paper-body">
+                <div class="paper-title"><span class="paper-icon">🔗</span> Emergence of Grounded Compositional Language
+                  in Multi-Agent Populations</div>
+                <div class="paper-meta">
+                  Mordatch &amp; Abbeel
+                  <span class="meta-dot">·</span>
+                  2018
+                  <span class="paper-badge">Core Reading</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="paper-card">
+              <div class="paper-index">[3]</div>
+              <div class="paper-body">
+                <div class="paper-title"><span class="paper-icon">🔗</span> Beta-VAE: Learning Basic Visual Concepts
+                  with a Constrained Variational Framework</div>
+                <div class="paper-meta">
+                  Higgins et al.
+                  <span class="meta-dot">·</span>
+                  2017
+                  <span class="paper-badge">Deep Dive</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="paper-card">
+              <div class="paper-index">[4]</div>
+              <div class="paper-body">
+                <div class="paper-title"><span class="paper-icon">🔗</span> MARL with Latent Information Sharing</div>
+                <div class="paper-meta">
+                  Zhang et al.
+                  <span class="meta-dot">·</span>
+                  2022
+                  <span class="paper-badge">Advanced</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </article>
+
+      <div class="wavy-sep" aria-hidden="true">✦ ✦ ✦ ✦ ✦</div>
+
+      <!-- ── SECTION 5b: RESEARCH GAPS & FRONTIERS ── -->
+      <article class="section-card s-gaps" id="sec-research-gaps" style="display:none;">
+        <div class="section-title">
+          <span class="section-icon">🔭</span>
+          <div>
+            <div class="section-num">05b /</div>
+            <div class="section-title-text">Research Frontiers &amp; Gaps</div>
+          </div>
+        </div>
+        <div class="content-body">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Automated analytical frontier detection
+            identifying formal limits, theoretical bottlenecks, and standardized benchmarking opportunities for this
+            inquiry.</p>
+          <div class="gaps-grid"
+            style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:14px;">
+            <!-- Injected dynamically -->
+          </div>
+        </div>
+      </article>
+
+      <div class="wavy-sep s-gaps-sep" style="display:none;" aria-hidden="true">✦ ✦ ✦ ✦ ✦</div>
+
+      <!-- ── SECTION 5c: RESEARCH KNOWLEDGE GRAPH ── -->
+      <article class="section-card s-kgraph" id="sec-knowledge-graph" style="display:none;">
+        <div class="section-title">
+          <span class="section-icon">🕸️</span>
+          <div>
+            <div class="section-num">05c /</div>
+            <div class="section-title-text">Research Knowledge Graph</div>
+          </div>
+        </div>
+        <div class="content-body">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Topological network connecting inquiry root
+            to theoretical concepts, grounding literature, and lead researchers.</p>
+          <div id="kg-container"
+            style="background:#fff;border:1px solid var(--rule);border-radius:6px;padding:16px;overflow-x:auto;">
+            <!-- SVG rendered dynamically -->
+          </div>
+        </div>
+      </article>
+
+      <div class="wavy-sep s-kgraph-sep" style="display:none;" aria-hidden="true">✦ ✦ ✦ ✦ ✦</div>
+
+      <!-- ── SECTION 6: SELF-ASSESSMENT ── -->
+      <article class="section-card s5">
+        <div class="section-title">
+          <span class="section-icon">✅</span>
+          <div>
+            <div class="section-num">06 /</div>
+            <div class="section-title-text">Self-Assessment</div>
+          </div>
+        </div>
+
+        <div class="content-body">
+          <div class="checklist" role="list">
+
+            <div class="check-item" role="listitem" tabindex="0" onclick="toggleCheck(this)"
+              onkeydown="if(event.key==='Enter'||event.key===' ')toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <span class="check-label">Can I explain what a latent space is to a non-expert?</span>
+              <span class="check-emoji">🧠</span>
+            </div>
+
+            <div class="check-item" role="listitem" tabindex="0" onclick="toggleCheck(this)"
+              onkeydown="if(event.key==='Enter'||event.key===' ')toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <span class="check-label">Do I understand the reparameterization trick in VAEs?</span>
+              <span class="check-emoji">🔁</span>
+            </div>
+
+            <div class="check-item" role="listitem" tabindex="0" onclick="toggleCheck(this)"
+              onkeydown="if(event.key==='Enter'||event.key===' ')toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <span class="check-label">Can I describe how agents use latent representations to communicate?</span>
+              <span class="check-emoji">🤝</span>
+            </div>
+
+            <div class="check-item" role="listitem" tabindex="0" onclick="toggleCheck(this)"
+              onkeydown="if(event.key==='Enter'||event.key===' ')toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <span class="check-label">Have I reproduced a simple autoencoder from scratch?</span>
+              <span class="check-emoji">💻</span>
+            </div>
+
+            <div class="check-item" role="listitem" tabindex="0" onclick="toggleCheck(this)"
+              onkeydown="if(event.key==='Enter'||event.key===' ')toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <span class="check-label">Can I identify signs of posterior collapse?</span>
+              <span class="check-emoji">⚠️</span>
+            </div>
+
+          </div>
+        </div>
+      </article>
+
+      <div class="wavy-sep" aria-hidden="true">✦ ✦ ✦ ✦ ✦</div>
+
+      <!-- ── SECTION 7: QUICK REVISION ── -->
+      <article class="section-card s6">
+        <div class="section-title">
+          <span class="section-icon">💡</span>
+          <div>
+            <div class="section-num">07 /</div>
+            <div class="section-title-text">Quick Revision</div>
+          </div>
+        </div>
+
+        <div class="content-body">
+          <div class="flash-grid">
+
+            <div class="flash-card fc1">
+              <div class="flash-term">Latent Dim</div>
+              <div class="flash-def">Usually 2–512 depending on data complexity and task. Start small, scale up.</div>
+            </div>
+
+            <div class="flash-card fc2">
+              <div class="flash-term">VAE Loss</div>
+              <div class="flash-def">Reconstruction loss + KL divergence (β weighted). β controls the disentanglement
+                pressure.</div>
+            </div>
+
+            <div class="flash-card fc3">
+              <div class="flash-term">Key Metric</div>
+              <div class="flash-def">FID score for image quality, BLEU for language generation, MIG for disentanglement.
+              </div>
+            </div>
+
+            <div class="flash-card fc4">
+              <div class="flash-term">Agent Comm</div>
+              <div class="flash-def">Agents share compact latent codes instead of raw observations, reducing bandwidth
+                and enabling generalisation.</div>
+            </div>
+
+            <div class="flash-card fc5">
+              <div class="flash-term">Pitfall</div>
+              <div class="flash-def">Posterior collapse: decoder ignores encoder output, learning a trivial identity.
+                Fix with KL annealing or free bits.</div>
+            </div>
+
+            <div class="flash-card fc6">
+              <div class="flash-term">Rule of Thumb</div>
+              <div class="flash-def">Start with β = 1 (standard VAE). Increase β gradually if disentanglement is needed;
+                watch for reconstruction quality drop.</div>
+            </div>
+
+          </div>
+        </div>
+      </article>
+
+    </div><!-- /sections-list -->
+
+    <!-- Bottom action bar -->
+    <div
+      style="margin-top: 48px; text-align: center; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+      <a href="index.html" class="toggle-btn"
+        style="text-decoration:none; display:inline-flex; align-items:center; gap:8px; height:42px; padding:0 20px;">
+        📚 Select Another Module from Shelf
+      </a>
+    </div>
+  </main>
+
+  <!-- ── HISTORY BACKDROP ── -->
+  <div id="history-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+
+  <!-- ── ACCOUNT SWITCHER & AUTH MODAL ── -->
+  <div id="account-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="research-dialog" style="max-width: 520px;">
+      <button class="modal-close-btn" id="account-modal-close" aria-label="Close dialog">✕</button>
+      <div style="margin-bottom: 8px;">
+        <span class="modal-cat-tag">PROFILES & ACCOUNTS</span>
+      </div>
+      <h2 class="modal-title" id="account-modal-title" style="font-size: 24px; margin-bottom: 4px;">Research Accounts &
+        Projects</h2>
+
+      <!-- Segmented Navigation Tabs -->
+      <div style="display:flex;border-bottom:1.5px solid var(--rule);margin:14px 0 16px;gap:8px;">
+        <button id="acc-tab-profiles" class="hist-filter-pill active"
+          style="border:none;border-bottom:2px solid var(--cobalt);border-radius:0;background:none;padding:6px 12px;font-family:'Inter Tight',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;">👥
+          Profiles</button>
+        <button id="acc-tab-login" class="hist-filter-pill"
+          style="border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:6px 12px;font-family:'Inter Tight',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;">🔐
+          Real Login</button>
+        <button id="acc-tab-projects" class="hist-filter-pill"
+          style="border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:6px 12px;font-family:'Inter Tight',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;">📁
+          Projects</button>
+      </div>
+
+      <!-- Section 1: Profiles -->
+      <div id="acc-view-profiles">
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">
+          Manage isolated learning profiles, past research sessions, and topic histories.
+        </p>
+        <div id="account-cards-list" class="account-cards-list"></div>
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule);">
+          <div
+            style="font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;margin-bottom:8px;text-transform:uppercase;">
+            <span>+ Add Quick Profile</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="new-account-name"
+              style="flex:1;border:1px solid var(--rule);padding:8px 12px;border-radius:4px;font-family:'Inter Tight',sans-serif;font-size:12px;outline:none;"
+              placeholder="e.g. Lab Machine 2, Student Profile" />
+            <button id="btn-add-account"
+              style="padding:0 16px;height:36px;background:var(--cobalt);color:#fff;border:none;border-radius:4px;font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">+
+              ADD</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Real Login & Register -->
+      <div id="acc-view-login" style="display:none;">
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">
+          Server-side salted PBKDF2 authentication with session tokens.
+        </p>
+        <div id="auth-status-banner"
+          style="display:none;padding:10px 14px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:4px;margin-bottom:14px;font-size:12px;color:#065F46;">
+          <span id="auth-status-text">Authenticated as <strong>DemoResearcher</strong></span>
+          <button id="btn-auth-logout"
+            style="margin-left:12px;padding:2px 8px;background:#fff;border:1px solid #A7F3D0;border-radius:3px;font-size:11px;cursor:pointer;color:#065F46;">Sign
+            Out</button>
+        </div>
+        <div id="auth-form-fields" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label
+              style="display:block;font-size:11px;font-weight:600;margin-bottom:4px;text-transform:uppercase;">Username</label>
+            <input type="text" id="auth-input-user"
+              style="width:100%;border:1px solid var(--rule);padding:8px 12px;border-radius:4px;font-family:'Inter Tight',sans-serif;font-size:12px;outline:none;"
+              placeholder="Researcher username" />
+          </div>
+          <div>
+            <label
+              style="display:block;font-size:11px;font-weight:600;margin-bottom:4px;text-transform:uppercase;">Password</label>
+            <input type="password" id="auth-input-pass"
+              style="width:100%;border:1px solid var(--rule);padding:8px 12px;border-radius:4px;font-family:'Inter Tight',sans-serif;font-size:12px;outline:none;"
+              placeholder="Password (min 12 characters)" />
+          </div>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button id="btn-auth-login"
+              style="flex:1;height:36px;background:var(--cobalt);color:#fff;border:none;border-radius:4px;font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">Login</button>
+            <button id="btn-auth-register"
+              style="flex:1;height:36px;background:#fff;border:1px solid var(--rule);border-radius:4px;font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">Register
+              Account</button>
+          </div>
+          <div id="auth-msg" style="font-size:11px;margin-top:4px;min-height:16px;"></div>
+        </div>
+      </div>
+
+      <!-- Section 3: Saved Projects -->
+      <div id="acc-view-projects" style="display:none;">
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">
+          Group your academic research notes and literature surveys into organized project workspaces.
+        </p>
+        <div id="projects-list-container"
+          style="display:flex;flex-direction:column;gap:8px;max-height:180px;overflow-y:auto;"></div>
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule);">
+          <div
+            style="font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;margin-bottom:8px;text-transform:uppercase;">
+            <span>+ Create Research Project</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <input type="text" id="new-project-name"
+              style="border:1px solid var(--rule);padding:8px 12px;border-radius:4px;font-family:'Inter Tight',sans-serif;font-size:12px;outline:none;"
+              placeholder="Project title (e.g. Distributed Consensus Systems)" />
+            <input type="text" id="new-project-desc"
+              style="border:1px solid var(--rule);padding:8px 12px;border-radius:4px;font-family:'Inter Tight',sans-serif;font-size:12px;outline:none;"
+              placeholder="Short description / research scope" />
+            <button id="btn-create-project"
+              style="height:34px;background:var(--cobalt);color:#fff;border:none;border-radius:4px;font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">Create
+              Project</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BIBTEX CITATION MODAL ── -->
+  <div id="bibtex-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bibtex-modal-title">
+    <div class="research-dialog" style="max-width: 580px;">
+      <button class="modal-close-btn" id="bibtex-modal-close" aria-label="Close dialog">✕</button>
+      <div style="margin-bottom: 8px;">
+        <span class="modal-cat-tag">ACADEMIC CITATIONS & BIBTEX</span>
+      </div>
+      <h2 class="modal-title" id="bibtex-modal-title" style="font-size: 22px; margin-bottom: 4px;">BibTeX Citations</h2>
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
+        Ready-to-use BibTeX entries for academic papers, literature surveys, and research reports.
+      </p>
+
+      <div style="position:relative;">
+        <textarea id="bibtex-text-area" readonly
+          style="width:100%;height:220px;font-family:'Courier New',monospace;font-size:11px;line-height:1.45;padding:12px;background:#F9FAFB;border:1.5px solid var(--rule);border-radius:4px;resize:vertical;outline:none;white-space:pre;"></textarea>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:14px;">
+        <button id="btn-copy-bib"
+          style="padding:6px 14px;background:#fff;border:1px solid var(--rule);border-radius:3px;font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">📋
+          Copy to Clipboard</button>
+        <button id="btn-download-bib"
+          style="padding:6px 14px;background:var(--cobalt);color:#fff;border:1px solid var(--cobalt);border-radius:3px;font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">💾
+          Download .bib File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HISTORY DRAWER ── -->
+  <aside id="history-drawer" aria-label="Research History Drawer">
+    <div class="drawer-header">
+      <span class="drawer-title">📜 Research Archives</span>
+      <button class="drawer-close" id="drawer-close" aria-label="Close history">✕</button>
+    </div>
+
+    <div class="drawer-filter-bar">
+      <div class="drawer-tabs-row">
+        <div class="hist-filter-pill-group">
+          <button class="hist-tab-btn active" id="hist-tab-active-user">👤 <span
+              id="drawer-user-name">DemoResearcher</span></button>
+          <button class="hist-tab-btn" id="hist-tab-all">All Accounts</button>
+        </div>
+        <button class="hist-switch-user-link" id="drawer-switch-user-btn">Switch Account</button>
+      </div>
+      <input type="text" id="hist-search-input" class="hist-search-box"
+        placeholder="🔍 Search past inquiries or topics..." />
+    </div>
+
+    <div class="history-list" id="drawer-history-list">
+      <!-- Injected dynamically -->
+    </div>
+
+    <div class="drawer-footer-actions"
+      style="padding:12px 16px;border-top:1px solid var(--rule);background:#fafafa;display:flex;flex-wrap:wrap;gap:6px;">
+      <button id="btn-export-all-history" class="topbar-btn" title="Export all research notes as JSON"
+        style="flex:1 1 45%;background:#fff;border:1px solid var(--rule);padding:6px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">📥
+        Export JSON</button>
+      <button id="btn-export-all-md" class="topbar-btn" title="Export all research history as Markdown"
+        style="flex:1 1 45%;background:#fff;border:1px solid var(--rule);padding:6px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">📄
+        Export MD</button>
+      <button id="btn-export-all-bib" class="topbar-btn" title="Export all research history citations as BibTeX"
+        style="flex:1 1 45%;background:#fff;border:1px solid var(--rule);padding:6px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">📜
+        Export BibTeX</button>
+      <button id="btn-reset-demo" class="topbar-btn" title="Restore curated demo research showcase"
+        style="flex:1 1 45%;background:#fff;border:1px solid #93c5fd;color:#1d4ed8;padding:6px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">🔄
+        Reset Demo</button>
+      <button id="btn-clear-all-history" class="topbar-btn" title="Clear all search and research history"
+        style="flex:1 1 100%;background:#fff;border:1px solid #f87171;color:#dc2626;padding:6px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">🗑
+        Clear All</button>
+    </div>
+  </aside>
+
+  <!-- Storage Engine -->
+  <script src="storage-templates.js"></script>
+  <script src="storage-exporters.js"></script>
+  <script src="storage.js"></script>
+<script src="research-output.js"></script>
+</body>
+
+</html>
