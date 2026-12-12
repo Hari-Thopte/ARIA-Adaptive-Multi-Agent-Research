@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.zip
+.env
+.DS_Store
+Thumbs.db
+data/rate_limits.db*
+data/rate_limits.db*
