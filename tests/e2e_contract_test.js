@@ -199,6 +199,19 @@ async function run() {
         assert.strictEqual(res.status, 403, `Expected 403 for ${priv}, got ${res.status}`);
       }
     });
+
+    await test('E2E Live Web Agent: POST /api/agent/research searches Google/Web and jots down notes', async () => {
+      const res = await request('POST', '/api/agent/research', {}, {
+        query: 'quantum computing',
+        film: { id: 'valley', title: 'Quantum Foundations', discipline: 'Physics & Engineering' },
+        mode: 'notes'
+      });
+      assert.strictEqual(res.status, 200);
+      assert(res.json && res.json.success && res.json.record, 'Missing agent record');
+      assert(Array.isArray(res.json.record.agentLog) && res.json.record.agentLog.length >= 2, 'Missing agentLog');
+      assert(Array.isArray(res.json.record.webSources) && res.json.record.webSources.length >= 1, 'Expected live Google/Wikipedia webSources');
+      assert(Array.isArray(res.json.record.agentNotes) && res.json.record.agentNotes.length >= 1, 'Expected jotted agentNotes');
+    });
   } finally {
     cleanup();
   }
