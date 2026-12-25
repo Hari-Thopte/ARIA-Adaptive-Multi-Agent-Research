@@ -513,7 +513,7 @@ researchModal.addEventListener('click', (e) => {
 function escapeHTML(str) {
   if (str === null || str === undefined) return '';
   return String(str)
-    .replace(/&/g, '&amp;')
+    .replace(/&(?!(?:amp|lt|gt|quot|#39|#039|#x27);)/gi, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
@@ -521,9 +521,20 @@ function escapeHTML(str) {
 }
 
 // ── RESEARCH SYNTHESIS PROGRESS & GENERATION ──
-async function triggerResearchGeneration(mode) {
-  const film = FILMS[selectedFilmIdx];
-  const query = modalQueryInput.value.trim() || 'Core Theoretical & Applied Dynamics';
+async function triggerResearchGeneration(mode, customQueryOverride) {
+  const customTopic = typeof customQueryOverride === 'string' ? customQueryOverride.trim() : '';
+  const film = customTopic
+    ? {
+        id: 'custom-topic',
+        title: customTopic,
+        discipline: 'Open Web Research',
+        category: 'General Research',
+        sub: 'LIVE WEB & AI RESEARCH',
+        year: new Date().getFullYear(),
+        pages: 100
+      }
+    : FILMS[selectedFilmIdx];
+  const query = customTopic || modalQueryInput.value.trim() || 'Core Theoretical & Applied Dynamics';
 
   closeTopicModal();
   progressOverlay.classList.add('active');
@@ -577,17 +588,48 @@ async function triggerResearchGeneration(mode) {
   } catch (err) {
     console.error('Synthesis error:', err);
     progressQueryDesc.textContent = 'Error during synthesis. Retrying with grounded generator...';
-    const fallbackRecord = window.ariaStorage.generateResearchNotes(film, query, mode);
-    await window.ariaStorage.saveResearch(fallbackRecord);
-    await refreshHistoryBadge();
-    setTimeout(() => {
-      window.location.href = `research-output.html?id=${encodeURIComponent(fallbackRecord.id)}&mode=${mode}`;
-    }, 500);
+    try {
+      const fallbackRecord = window.ariaStorage.generateResearchNotes(film, query, mode);
+      await window.ariaStorage.saveResearch(fallbackRecord);
+      await refreshHistoryBadge();
+      setTimeout(() => {
+        window.location.href = `research-output.html?id=${encodeURIComponent(fallbackRecord.id)}&mode=${mode}`;
+      }, 400);
+    } catch (fallbackErr) {
+      console.error('Fallback synthesis failed:', fallbackErr);
+      progressOverlay.classList.remove('active');
+      alert('Unable to synthesize research notes: ' + (fallbackErr.message || 'Unknown error'));
+    }
   }
 }
 
 btnSubmitNotes.addEventListener('click', () => triggerResearchGeneration('notes'));
 btnSubmitPro.addEventListener('click', () => triggerResearchGeneration('pro'));
+
+const directTopicInput = document.getElementById('direct-topic-input');
+const btnDirectNotes = document.getElementById('btn-direct-notes');
+const btnDirectPro = document.getElementById('btn-direct-pro');
+
+function runDirectTopic(mode) {
+  if (!directTopicInput) return;
+  const topic = directTopicInput.value.trim();
+  if (!topic) {
+    directTopicInput.focus();
+    return;
+  }
+  triggerResearchGeneration(mode, topic);
+}
+
+if (btnDirectNotes) btnDirectNotes.addEventListener('click', () => runDirectTopic('notes'));
+if (btnDirectPro) btnDirectPro.addEventListener('click', () => runDirectTopic('pro'));
+if (directTopicInput) {
+  directTopicInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runDirectTopic('notes');
+    }
+  });
+}
 
 // ── ACCOUNT & PROFILE MODAL CONTROLLER ──
 const accountModal = document.getElementById('account-modal');
