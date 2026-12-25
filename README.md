@@ -33,10 +33,11 @@ Open **http://localhost:3000** (or double-click `start-server.bat` on Windows).
 
 ### Environment Configuration (`.env`)
 
-Copy `.env.example` to `.env` to configure AI synthesis and optional Google Custom Search on the server (browser-entered keys stay in `sessionStorage` only and are never written to `localStorage`):
+Copy `.env.example` to `.env` to configure AI synthesis and optional search settings on the server (browser-entered keys stay in `sessionStorage` only and are never written to `localStorage`):
 
-- **AI Providers (optional — falls back to deterministic extractive synthesis without a key):** `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, or `ANTHROPIC_API_KEY` (with optional `GROQ_MODEL`, `DEEPSEEK_MODEL`, `ANTHROPIC_MODEL`).
-- **Google Custom Search (optional):** `GOOGLE_API_KEY` and `GOOGLE_CSE_ID` (falls back to Google News RSS, Wikipedia, DuckDuckGo, and arXiv when unset).
+- **AI Providers (optional — falls back to deterministic extractive synthesis without a key):** `GROQ_API_KEY` (`GROQ_MODEL`) or `DEEPSEEK_API_KEY` (`DEEPSEEK_MODEL`).
+- **Google Custom Search (optional):** `GOOGLE_CSE_ID` (falls back to Google News RSS, Wikipedia, DuckDuckGo, and arXiv when unset).
+- **Research Depth Limits (optional):** `WEB_MAX_GOOGLE`, `WEB_MAX_WIKI`, `WEB_MAX_ARXIV`, `WEB_PAGE_FETCH_TOP_N`, `WEB_PAGE_MAX_CHARS`, and `AI_MAX_TOKENS`.
 
 ---
 
