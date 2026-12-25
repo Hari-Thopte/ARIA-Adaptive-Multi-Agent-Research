@@ -2,7 +2,7 @@
     window.escapeHTML = function (str) {
       if (str === null || str === undefined) return '';
       return String(str)
-        .replace(/&/g, '&amp;')
+        .replace(/&(?!(?:amp|lt|gt|quot|#39|#039|#x27);)/gi, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
@@ -714,7 +714,8 @@
       }
 
       // No-sources-found badge & Source Quality Indicator
-      const noSources = Boolean(record.fallbackUsed || record.noSourcesFound || !(record.papers && record.papers.length));
+      const hasAnySources = Boolean((record.papers && record.papers.length) || (record.webSources && record.webSources.length));
+      const noSources = Boolean(record.fallbackUsed || record.noSourcesFound || !hasAnySources);
       const metaFallback = document.getElementById('meta-fallback');
       const metaQuality = document.getElementById('meta-quality');
       if (metaFallback) {
@@ -749,9 +750,9 @@
         }
       }
 
-      // Self-heal stale records loaded from localStorage if topic was non-multi-agent
+      // Self-heal stale records loaded from localStorage if topic was non-multi-agent (never overwrite live Web Agent results)
       const isAgentQuery = /agent|swarm|marl|multi-agent|game theory|nash|dec-pomdp|reinforcement/i.test(record.query || '');
-      if (!isAgentQuery && record.overviewP1 && record.overviewP1.includes('distributed agent swarms') && window.resolveDomainEngine) {
+      if (!record.webSources && !isAgentQuery && record.overviewP1 && record.overviewP1.includes('distributed agent swarms') && window.resolveDomainEngine) {
         const eng = window.resolveDomainEngine(record.disciplineCode, record.discipline || record.category, record.query);
         if (eng && eng.makeOverview) {
           const ov = eng.makeOverview(record.query, record.filmTitle || 'Research Module');
@@ -783,12 +784,71 @@
     `;
       }
 
+      // Section Agent: Live Google & Web Agent Jotted Notes
+      const secAgent = document.getElementById('sec-agent-notes');
+      const agentBody = document.getElementById('agent-notes-body');
+      if (secAgent && agentBody) {
+        const notes = Array.isArray(record.agentNotes) ? record.agentNotes : [];
+        const webSources = Array.isArray(record.webSources) ? record.webSources : [];
+        const log = Array.isArray(record.agentLog) ? record.agentLog : [];
+        if (notes.length > 0 || webSources.length > 0) {
+          secAgent.style.display = 'block';
+          const logHtml = log.length > 0
+            ? `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 14px;margin-bottom:16px;font-size:11.5px;color:#475569;">
+                <strong style="color:#0f172a;display:block;margin-bottom:4px;">Agent Execution Trace:</strong>
+                ${log.map(l => `<div>• ${esc(l)}</div>`).join('')}
+               </div>`
+            : '';
+          const notesHtml = notes.length > 0
+            ? `<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
+                ${notes.map((n, idx) => {
+                  const badgeBg = n.sourceType === 'Google' ? '#dbeafe;color:#1e40af' : (n.sourceType === 'Wikipedia' ? '#f3e8ff;color:#6b21a8' : '#dcfce7;color:#166534');
+                  const safeUrl = n.sourceUrl && /^https?:\/\//i.test(n.sourceUrl) ? esc(n.sourceUrl) : '';
+                  return `
+                  <div style="background:#fff;border:1px solid var(--rule);border-left:4px solid var(--cobalt);border-radius:6px;padding:12px 14px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                      <span style="font-size:12px;font-weight:700;color:#0f172a;">${idx + 1}. ${esc(n.heading || 'Finding')}</span>
+                      <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:${badgeBg};">${esc(n.sourceType || 'Web')}</span>
+                    </div>
+                    <div style="font-size:13px;color:#334155;line-height:1.5;">${esc(n.bullet)}</div>
+                    ${safeUrl ? `<div style="margin-top:6px;font-size:11px;"><a href="${safeUrl}" target="_blank" rel="noopener" style="color:var(--cobalt);text-decoration:none;">🔗 ${esc(n.sourceTitle || safeUrl)} ↗</a></div>` : ''}
+                  </div>`;
+                }).join('')}
+               </div>`
+            : '';
+          const sourcesHtml = webSources.length > 0
+            ? `<div style="border-top:1px solid var(--rule);padding-top:12px;">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Retrieved Google &amp; Web Sources (${webSources.length})</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+                  ${webSources.map(w => {
+                    const safeUrl = w.url && /^https?:\/\//i.test(w.url) ? esc(w.url) : '';
+                    return `
+                    <div style="background:#fafafa;border:1px solid var(--rule);border-radius:6px;padding:10px;">
+                      <div style="font-size:10px;font-weight:700;color:var(--cobalt);">${esc(w.sourceType)} · ${esc(w.source)}</div>
+                      <div style="font-size:12.5px;font-weight:600;margin:4px 0;">
+                        ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener" style="color:#0f172a;text-decoration:none;">${esc(w.title)} ↗</a>` : esc(w.title)}
+                      </div>
+                      <div style="font-size:11.5px;color:#475569;line-height:1.4;">${esc(w.snippet || '')}</div>
+                    </div>`;
+                  }).join('')}
+                </div>
+               </div>`
+            : '';
+          agentBody.innerHTML = logHtml + notesHtml + sourcesHtml;
+        } else {
+          secAgent.style.display = 'none';
+        }
+      }
+
       // Dynamic Architecture Diagram & Mathematical Formulation (Section 02)
+      setTimeout(() => renderTwoViews(record), 0); // after all sections are filled
       let diag = record.diagram;
       const isDSA = /queue|list|stack|tree|heap|graph|hash|sort|search|schedul|memory|cache|buffer|array|algorithm|os|process|thread|concurrency/i.test(record.query || '');
       const isStaleMultiAgent = !isAgentQuery && diag && diag.sectionTitle && /multi-agent/i.test(diag.sectionTitle);
+      const diagBlob = diag ? [diag.sectionTitle, diag.bottleTitle, diag.sectionDesc, diag.formulaBadge].join(' ') : '';
+      const isStaleTopicMap = /Topic Map|ARIA Web Agent|Live knowledge synthesis|LIVE AGENT SUMMARY/i.test(diagBlob);
 
-      if (!diag || isStaleMultiAgent || (isDSA && diag.sectionTitle && diag.sectionTitle.includes('Multi-Agent'))) {
+      if (!diag || isStaleMultiAgent || isStaleTopicMap || (isDSA && diag.sectionTitle && diag.sectionTitle.includes('Multi-Agent'))) {
         if (window.resolveDomainEngine) {
           const eng = window.resolveDomainEngine(record.disciplineCode, record.discipline || record.category, record.query);
           if (eng) {
@@ -797,10 +857,73 @@
         }
       }
 
+      const diagSection = document.querySelector('.s-diagram');
+      if (diagSection) {
+        const hasNodes = (diag?.nodes || []).filter(n => n && n.label).length >= 2;
+        diagSection.style.display = hasNodes || (diag?.nodes !== undefined && diag.formulaMathHtml) ? '' : 'none';
+      }
+
       if (diag) {
+        const SVG_MAX_WIDTH = {
+          'diag-box1-title': 170,
+          'diag-box1-sub': 170,
+          'diag-arrow1-lbl': 60,
+          'diag-bottle-title': 210,
+          'diag-bottle-code': 210,
+          'diag-bottle-sub': 210,
+          'diag-arrow2-lbl': 60,
+          'diag-box2-title': 170,
+          'diag-box2-sub': 170,
+          'diag-feedback-lbl': 470,
+          'diag-side1-title': 170,
+          'diag-side1-sub': 170,
+          'diag-venn1-title': 84,
+          'diag-venn1-sub': 84,
+          'diag-overlap-title': 72,
+          'diag-overlap-sub': 72,
+          'diag-venn2-title': 84,
+          'diag-venn2-sub': 84,
+          'diag-side2-title': 170,
+          'diag-side2-sub': 170
+        };
+        const decodeEntities = (s) => String(s)
+          .replace(/&#39;|&#039;|&#x27;/gi, "'")
+          .replace(/&quot;/gi, '"')
+          .replace(/&amp;/gi, '&')
+          .replace(/&lt;/gi, '<')
+          .replace(/&gt;/gi, '>');
         const setTxt = (id, txt) => {
           const el = document.getElementById(id);
-          if (el && txt !== undefined && txt !== null) el.textContent = txt;
+          if (!el || txt === undefined || txt === null) return;
+          const clean = decodeEntities(txt).replace(/\s+/g, ' ').trim();
+          el.textContent = clean;
+          const maxW = SVG_MAX_WIDTH[id];
+          if (maxW && el.tagName && el.tagName.toLowerCase() === 'text' && typeof el.getComputedTextLength === 'function') {
+            el.style.fontSize = '';
+            try {
+              const baseSize = parseFloat(window.getComputedStyle(el).fontSize) || 11;
+              let len = el.getComputedTextLength();
+              if (len > maxW) {
+                const scaled = Math.max(8.5, Math.floor((baseSize * maxW / len) * 10) / 10);
+                el.style.fontSize = scaled + 'px';
+                len = el.getComputedTextLength();
+              }
+              if (len > maxW && clean.length > 3) {
+                let lo = 1, hi = clean.length - 1, best = 1;
+                while (lo <= hi) {
+                  const mid = (lo + hi) >> 1;
+                  el.textContent = clean.slice(0, mid).trimEnd() + '…';
+                  if (el.getComputedTextLength() <= maxW) {
+                    best = mid;
+                    lo = mid + 1;
+                  } else {
+                    hi = mid - 1;
+                  }
+                }
+                el.textContent = clean.slice(0, best).trimEnd() + '…';
+              }
+            } catch (e) {}
+          }
         };
 
         setTxt('diag-section-title', diag.sectionTitle || 'System Architecture & Domain Dynamics');
@@ -810,61 +933,113 @@
             const safeHtml = window.sanitizeSafeHTML || esc;
             secDescEl.innerHTML = safeHtml(diag.sectionDesc);
           } else {
-            secDescEl.textContent = `In ${record.discipline || 'academic study'}, ${record.query || 'this inquiry'} formalizes fundamental transformations and equilibrium states across theoretical and applied manifolds, as visualized below:`;
+            secDescEl.textContent = '';
           }
         }
 
-        setTxt('diag-box1-title', diag.box1Title || 'Input Domain State');
-        setTxt('diag-box1-sub', diag.box1Sub || 'State Space Representation');
-        setTxt('diag-arrow1-lbl', diag.arrow1Lbl || 'Transform');
-        setTxt('diag-bottle-title', diag.bottleTitle || '⚡ Theoretical Core Engine');
-        setTxt('diag-bottle-code', diag.bottleCode || 'Equilibrium Invariant');
-        setTxt('diag-bottle-sub', diag.bottleSub || 'Operational Bottleneck');
-        setTxt('diag-arrow2-lbl', diag.arrow2Lbl || 'Output');
-        setTxt('diag-box2-title', diag.box2Title || 'Target Equilibrium State');
-        setTxt('diag-box2-sub', diag.box2Sub || 'Observable Dynamics');
-        setTxt('diag-feedback-lbl', diag.feedbackLbl || '↺ Optimization & Invariant Verification Feedback');
-        setTxt('diag-side1-title', diag.side1Title || 'Primary Domain Space');
-        setTxt('diag-side1-sub', diag.side1Sub || 'Constituent Invariants');
-        setTxt('diag-venn1-title', diag.venn1Title || 'Subsystem 1');
-        setTxt('diag-venn1-sub', diag.venn1Sub || 'Local Constraints');
-        setTxt('diag-overlap-title', diag.overlapTitle || 'Intersection');
-        setTxt('diag-overlap-sub', diag.overlapSub || 'Consensus Manifold');
-        setTxt('diag-venn2-title', diag.venn2Title || 'Subsystem 2');
-        setTxt('diag-venn2-sub', diag.venn2Sub || 'Coupled Invariants');
-        setTxt('diag-side2-title', diag.side2Title || 'Coupled Equilibrium');
-        setTxt('diag-side2-sub', diag.side2Sub || 'System Stability');
+        // Flowchart built from this topic's own nodes; hidden when there are none
+        const nodes = (Array.isArray(diag.nodes) ? diag.nodes : []).filter(n => n && n.label).slice(0, 8);
+        const box = document.querySelector('.s-diagram .diagram-container');
+        const imgWrap = document.getElementById('topic-image-wrap');
+        const svgWrap = document.querySelector('.diagram-svg-wrap');
+        if (imgWrap) imgWrap.style.display = 'none';
+        if (svgWrap) svgWrap.style.display = 'none';
+        let flow = document.getElementById('flow-diagram');
+        if (!flow && box) {
+          flow = document.createElement('div');
+          flow.id = 'flow-diagram';
+          box.prepend(flow);
+        }
+        if (flow) {
+          flow.innerHTML = nodes.length < 2 ? '' : nodes.map((n, i) => `
+            <div style="max-width:440px;margin:0 auto;padding:10px 14px;border:2px solid var(--cobalt);border-radius:10px;text-align:center;">
+              <strong>${esc(n.label)}</strong>${n.detail ? `<div style="font-size:13px;color:var(--muted);">${esc(n.detail)}</div>` : ''}
+            </div>${i < nodes.length - 1 ? `<div style="text-align:center;padding:4px;font-size:13px;">${esc(n.edge || '')} ↓</div>` : ''}`).join('');
+        }
 
-        // Dynamic Mathematical Formulation Card
-        setTxt('formula-badge', diag.formulaBadge || 'MATHEMATICAL FOUNDATION');
-        setTxt('formula-title-text', diag.formulaTitle || 'Domain Theoretical Equilibrium');
-
-        const mathDisplay = document.getElementById('formula-math-display');
-        if (mathDisplay && diag.formulaMathHtml) {
-          const safeFormulaHtml = esc(diag.formulaMathHtml)
+        // Dynamic Mathematical Formulation Card (show ONLY if a real mathematical formula exists)
+        const formatMathHtml = (raw) => {
+          if (!raw) return '';
+          let s = esc(String(raw))
             .replace(/&lt;span class=&quot;(m-[a-z-]+)&quot;&gt;/gi, '<span class="$1">')
             .replace(/&lt;\/span&gt;/gi, '</span>')
             .replace(/&lt;(sub|sup)&gt;/gi, '<$1>')
             .replace(/&lt;\/(sub|sup)&gt;/gi, '</$1>');
-          mathDisplay.innerHTML = safeFormulaHtml;
-        }
+          s = s.replace(/\$\$?|\\\(|\\\)|\\\[|\\\]/g, '');
+          s = s.replace(/\\(?:Big|big|Bigg|bigg|left|right)\s*([()[\]|{}])/g, '$1');
+          const calMap = { N: '𝒩', L: 'ℒ', O: '𝒪', E: 'ℰ', D: '𝒟', G: '𝒢', V: '𝒱', F: 'ℱ', H: 'ℋ', S: '𝒮' };
+          const bbMap = { R: 'ℝ', E: '𝔼', N: 'ℕ', Z: 'ℤ', P: 'ℙ', Q: 'ℚ', C: 'ℂ' };
+          s = s.replace(/\\mathcal\{([A-Z])\}/g, (_, c) => calMap[c] || c);
+          s = s.replace(/\\mathbb\{([A-Z])\}/g, (_, c) => bbMap[c] || c);
+          s = s.replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]+)\}/g, '$1');
+          s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1) / ($2)');
+          s = s.replace(/\\sqrt\{([^{}]+)\}/g, '√($1)');
+          const texMap = {
+            alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ',
+            epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', Theta: 'Θ',
+            kappa: 'κ', lambda: 'λ', Lambda: 'Λ', mu: 'μ', nu: 'ν', xi: 'ξ',
+            pi: 'π', Pi: 'Π', rho: 'ρ', sigma: 'σ', Sigma: 'Σ', tau: 'τ',
+            phi: 'φ', varphi: 'φ', Phi: 'Φ', chi: 'χ', psi: 'ψ', Psi: 'Ψ',
+            omega: 'ω', Omega: 'Ω', sum: '∑', prod: '∏', int: '∫',
+            in: '∈', notin: '∉', subset: '⊂', subseteq: '⊆', cup: '∪', cap: '∩',
+            times: '×', cdot: '·', leq: '≤', le: '≤', geq: '≥', ge: '≥',
+            neq: '≠', ne: '≠', approx: '≈', equiv: '≡', sim: '∼',
+            to: '→', rightarrow: '→', leftarrow: '←', Rightarrow: '⇒', Leftarrow: '⇐',
+            infty: '∞', partial: '∂', nabla: '∇', forall: '∀', exists: '∃',
+            pm: '±', mp: '∓', propto: '∝', ell: 'ℓ', quad: ' ', qquad: '  '
+          };
+          s = s.replace(/\\([A-Za-z]+)\b/g, (m, cmd) => (cmd in texMap ? texMap[cmd] : m));
+          s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
+          s = s.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
+          s = s.replace(/\^([A-Za-z0-9])/g, '<sup>$1</sup>');
+          s = s.replace(/_([A-Za-z0-9])/g, '<sub>$1</sub>');
+          s = s.replace(/\\mid\b/g, '|').replace(/\\([{}])/g, '$1');
+          return s.trim();
+        };
 
-        setTxt('f-term1-tag', diag.fTerm1Tag || 'Term 1 · Objective Formulation');
-        setTxt('f-term1-expr', diag.fTerm1Expr || 'System Constraint Equation');
-        setTxt('f-term1-desc', diag.fTerm1Desc || 'Governing mathematical formulation for system dynamics.');
-        setTxt('f-term2-tag', diag.fTerm2Tag || 'Term 2 · Regularization & Boundary');
-        setTxt('f-term2-expr', diag.fTerm2Expr || 'Equilibrium Bound');
-        setTxt('f-term2-desc', diag.fTerm2Desc || 'Stability guarantee ensuring non-divergent convergence.');
+        const hasRealFormula = (d, q) => {
+          if (!d || !d.formulaMathHtml) return false;
+          const plain = String(d.formulaMathHtml).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+          if (!plain || /^(none|n\/a|\.{2,}|—|-)$/i.test(plain)) return false;
+          if (q && plain.toLowerCase() === String(q).trim().toLowerCase()) return false;
+          return Array.isArray(d.nodes || []) && 'nodes' in d && /[=≈≤≥∝→←∑∏∫]|O\(/.test(plain);
+        };
+
+        const formulaCard = document.querySelector('.formula-card');
+        if (formulaCard) {
+          if (hasRealFormula(diag, record.query)) {
+            formulaCard.style.display = '';
+            setTxt('formula-badge', diag.formulaBadge || 'MATHEMATICAL FOUNDATION');
+            setTxt('formula-title-text', diag.formulaTitle || 'Domain Theoretical Equilibrium');
+            const mathDisplay = document.getElementById('formula-math-display');
+            if (mathDisplay) mathDisplay.innerHTML = formatMathHtml(diag.formulaMathHtml);
+            setTxt('f-term1-tag', diag.fTerm1Tag || 'Term 1 · Key Variable');
+            const ft1 = document.getElementById('f-term1-expr');
+            if (ft1) ft1.innerHTML = formatMathHtml(diag.fTerm1Expr || '');
+            setTxt('f-term1-desc', diag.fTerm1Desc || '');
+            setTxt('f-term2-tag', diag.fTerm2Tag || 'Term 2 · Constraint / Principle');
+            const ft2 = document.getElementById('f-term2-expr');
+            if (ft2) ft2.innerHTML = formatMathHtml(diag.fTerm2Expr || '');
+            setTxt('f-term2-desc', diag.fTerm2Desc || '');
+            for (const n of [1, 2]) {
+              const card = document.getElementById(`f-term${n}-expr`)?.parentElement;
+              if (card) card.style.display = diag[`fTerm${n}Expr`] ? '' : 'none';
+            }
+          } else {
+            formulaCard.style.display = 'none';
+          }
+        }
       }
 
-      // Section 3: Core Concepts (Escaped)
+      // Section 3: Core Concepts (Escaped & Sanitized)
       const sec2Grid = document.querySelector('.s2 .cards-grid');
       if (sec2Grid && record.concepts) {
-        sec2Grid.innerHTML = (record.concepts || []).map((c, i) => `
+        const cleanList = cleanConceptList(record.concepts);
+        sec2Grid.innerHTML = cleanList.map((c, i) => `
       <div class="concept-card">
-        <div class="card-num">${String(i + 1).padStart(2, '0')}</div>
-        <div class="card-title">${esc(c.term)}</div>
-        <div class="card-desc">${esc(c.def)}</div>
+        <div class="concept-num">CONCEPT ${String(i + 1).padStart(2, '0')}</div>
+        <div class="concept-name"><span class="concept-bullet">◆</span>${esc(c.term)}</div>
+        <div class="concept-def">${esc(c.def)}</div>
       </div>
     `).join('');
       }
@@ -1086,3 +1261,120 @@
       }
       await loadResearchContent();
     })();
+
+function cleanConceptList(concepts) {
+  const stopTail = new Set(['is', 'are', 'was', 'were', 'be', 'been', 'a', 'an', 'the', 'by', 'of', 'in', 'to', 'for', 'with', 'on', 'at', 'from', 'as', 'once', 'that', 'which', 'and', 'or', 'its', 'it']);
+  const isJunk = (s) => {
+    const t = String(s || '');
+    if (/("use strict"|SPDX-License-Identifier|Copyright\s+\d{4}|Copyright\s+Google|function\s*\(|window\.|document\.|this\.default_|\|\|\{\}|===|!==|=>|\/\*|\*\/)/i.test(t)) return true;
+    if (/[{}]/.test(t)) return true;
+    return t.split(/\s+/).some(w => w.length > 45 && !/^https?:\/\//i.test(w));
+  };
+  return (concepts || [])
+    .filter(c => c && (c.def || c.term) && !isJunk(c.def) && !isJunk(c.term))
+    .map((c, idx) => {
+      const def = String(c.def || '').trim();
+      let term = String(c.term || '').replace(/\s*\([^)]*\)/g, '').trim();
+      const words = term.replace(/[,:;.!?]+$/g, '').split(/\s+/).filter(Boolean);
+      while (words.length > 1 && stopTail.has(words[words.length - 1].toLowerCase())) {
+        words.pop();
+      }
+      term = words.slice(0, 5).join(' ').replace(/^(?:One major|In practical|In many|Given a|Given an)\s+/i, '');
+      if (term.length < 3) term = `Key Concept ${idx + 1}`;
+      else term = term.charAt(0).toUpperCase() + term.slice(1);
+      return { term, def };
+    });
+}
+
+// Notes = short points for revision. Professional = a continuous research paper.
+function renderTwoViews(record) {
+  const s1 = document.querySelector('.s1');
+  if (!s1) return;
+  const clean = t => String(t || '').replace(/<[^>]*>/g, '').trim();
+  const h = t => clean(t).replace(/&(?!#?\w+;)/g, '&amp;').replace(/</g, '&lt;');
+
+  const body = s1.querySelector('.content-body');
+  const points = [record.overviewP1, record.overviewP2]
+    .flatMap(t => clean(t).split(/(?<=[.!?])\s+/)).filter(Boolean);
+  if (body && points.length) {
+    body.innerHTML = `<p><strong>Key idea:</strong> ${h(record.keyConcept)}</p><ul>${points.map(p => `<li>${h(p)}</li>`).join('')}</ul>`;
+  }
+
+  if (!document.getElementById('paper-style')) {
+    const style = document.createElement('style');
+    style.id = 'paper-style';
+    style.textContent = `
+      #paper-view{display:none;max-width:760px;margin:24px auto;padding:40px;background:#fff;color:#111;font:16px/1.7 Georgia,serif;text-align:justify}
+      #paper-view h1,#paper-view h2{font-family:Georgia,serif;text-align:left;line-height:1.3}
+      #paper-view h2{font-size:18px;margin:24px 0 8px}
+      #paper-view li,#paper-view p{overflow-wrap:anywhere}
+      #paper-view ul.paper-concepts{padding-left:20px;margin:8px 0 16px}
+      #paper-view ul.paper-concepts li{margin-bottom:8px}
+      body[data-mode="pro"] #paper-view{display:block}
+      body[data-mode="pro"] .section-card{display:none !important}`;
+    document.head.appendChild(style);
+  }
+  let view = document.getElementById('paper-view');
+  if (!view) {
+    view = document.createElement('div');
+    view.id = 'paper-view';
+    s1.before(view);
+  }
+
+  const p = record.paper || {};
+  let n = 0;
+  const section = (title, html) => html ? `<h2>${++n}. ${title}</h2>${html}` : '';
+  const para = t => clean(Array.isArray(t) ? t.join('\n') : t).split(/\n+/).filter(Boolean).map(x => `<p>${h(x)}</p>`).join('');
+  const cleanConcepts = cleanConceptList(record.concepts || []);
+  const terms = cleanConcepts.length
+    ? `<ul class="paper-concepts">${cleanConcepts.map(c => `<li><strong>${h(c.term)}:</strong> ${h(c.def)}</li>`).join('')}</ul>`
+    : '';
+  const refs = (record.papers || []).map(r =>
+    `<li>${h(r.authors)} (${h(r.year)}). ${h(r.title)}. ${/^https?:\/\//.test(r.link) ? `<a href="${encodeURI(r.link)}" target="_blank" rel="noopener">${h(r.link)}</a>` : ''}</li>`).join('');
+
+  const conceptDefs = cleanConcepts.map(c => c.def);
+  const pickDefs = (re) => conceptDefs.filter(d => re.test(d)).slice(0, 3).join(' ');
+  const fallbackAbstract = [
+    clean(record.keyConcept),
+    clean(record.overviewP1).split(/(?<=[.!?])\s+/).slice(0, 2).join(' ')
+  ].filter(Boolean).join(' ');
+  const fallbackLitReview = (record.papers && record.papers.length)
+    ? `<p>Prior academic work retrieved for <strong>${h(record.query)}</strong> includes ${record.papers.length} relevant paper(s):</p><ul>${record.papers.slice(0, 5).map(r => {
+        const abs = clean(r.abstract || '').split(/(?<=[.!?])\s+/)[0] || '';
+        return `<li><strong>${h(r.title)}</strong> (${h(r.authors || 'Unknown')}, ${h(r.year || 'n.d.')})${abs ? ` — ${h(abs)}` : ''}</li>`;
+      }).join('')}</ul>`
+    : `<p>No matching arXiv preprints were retrieved for ${h(record.query)}; synthesis relies on indexed reference and web sources.</p>`;
+  const fallbackApps = pickDefs(/\b(applic|routing|navigation|system|game|robot|industry|used in|practical|real-world)\b/i)
+    || (record.agentNotes || []).slice(0, 2).map(x => clean(x.bullet)).filter(Boolean).join(' ');
+  const fallbackLimits = pickDefs(/\b(drawback|limit|challeng|memory|cost|bottleneck|risk|constraint|however|issue)\b/i)
+    || (record.researchGaps || []).slice(0, 2).map(g => `${g.title}: ${g.description}`).filter(Boolean).join(' ');
+  const fallbackConclusion = [
+    clean(record.keyConcept),
+    record.assessment && record.assessment.length
+      ? `Key open questions for further study include: ${record.assessment.slice(0, 2).join(' ')}`
+      : ''
+  ].filter(Boolean).join(' ');
+
+  // Reuse the topic's diagram and formula only if they are being shown
+  const figure = ['#flow-diagram', '.formula-card'].map(sel => {
+    const el = document.querySelector(sel);
+    if (!el || el.style.display === 'none' || el.closest('.s-diagram').style.display === 'none') return '';
+    const copy = el.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    return copy.innerHTML.trim() ? copy.outerHTML : '';
+  }).join('');
+
+  view.innerHTML = `<h1>${h(record.query)}</h1>
+    ${(p.abstract || fallbackAbstract) ? `<h2>Abstract</h2>${para(p.abstract || fallbackAbstract)}` : ''}
+    ${section('Introduction', para(p.introduction || record.overviewP1))}
+    ${section('Background', para(p.background) + terms)}
+    ${section('Literature Review', p.literatureReview ? para(p.literatureReview) : fallbackLitReview)}
+    ${section('Methodology', para(p.methodology))}
+    ${section('Structure and formulation', figure)}
+    ${section('Analysis', para(p.analysis || record.overviewP2))}
+    ${section('Applications', para(p.applications || fallbackApps))}
+    ${section('Limitations', para(p.limitations || fallbackLimits))}
+    ${section('Conclusion', para(p.conclusion || fallbackConclusion))}
+    <h2>References</h2>${refs ? `<ol>${refs}</ol>` : '<p>No matching arXiv papers were retrieved for this topic.</p>'}`;
+}
