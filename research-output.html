@@ -142,6 +142,18 @@
         </div>
       </article>
 
+      <!-- ── SECTION: LIVE GOOGLE & WEB AGENT JOTTED NOTES ── -->
+      <article id="sec-agent-notes" class="section-card s-agent" style="display:none; margin-top: 24px;">
+        <div class="section-title">
+          <span class="section-icon">🤖</span>
+          <div>
+            <div class="section-num">AGENT /</div>
+            <div class="section-title-text">Live Google &amp; Web Agent — Jotted Notes</div>
+          </div>
+        </div>
+        <div class="content-body" id="agent-notes-body"></div>
+      </article>
+
       <div class="wavy-sep" aria-hidden="true">✦ ✦ ✦ ✦ ✦</div>
 
       <!-- ── SECTION: VISUAL ARCHITECTURE & FLOW DIAGRAM ── -->
@@ -163,6 +175,10 @@
           </p>
 
           <div class="diagram-container">
+            <div id="topic-image-wrap" style="display:none; text-align:center; padding:8px 4px;">
+              <img id="topic-image-el" alt="Topic visual diagram" style="max-width:100%; max-height:460px; object-fit:contain; border-radius:8px; border:1px solid var(--rule); background:#fff; display:block; margin:0 auto;" />
+              <div id="topic-image-caption" style="margin-top:10px; font-size:12px; color:var(--muted);"></div>
+            </div>
             <!-- Responsive SVG Flowchart & Venn Diagram -->
             <div class="diagram-svg-wrap">
               <svg viewBox="0 0 820 320" width="100%" height="auto" style="max-width:820px; display:block;"
