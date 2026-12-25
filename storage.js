@@ -7,12 +7,13 @@
   const STORAGE_KEY_USERS = 'aria_users_list';
   const STORAGE_KEY_HISTORY = 'aria_research_history';
   const STORAGE_KEY_API_KEY = 'aria_anthropic_api_key';
+  const STORAGE_KEY_TOKEN = 'aria_auth_token';
 
   // ── XSS PROTECTION: GLOBAL HTML ESCAPING ──
   function escapeHTML(str) {
     if (str === null || str === undefined) return '';
     return String(str)
-      .replace(/&/g, '&amp;')
+      .replace(/&(?!(?:amp|lt|gt|quot|#39|#039|#x27);)/gi, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
@@ -381,6 +382,10 @@
       window.AriaExporters.downloadBlob(bib, 'application/x-bibtex;charset=utf-8;', `ARIA_Research_History_${user}_${Date.now()}.bib`);
     }
 
+    getModuleKnowledge(moduleId) {
+      return MODULE_KNOWLEDGE[moduleId] || MODULE_KNOWLEDGE.valley;
+    }
+
     async streamResearchSynthesis(film, query, mode = 'notes', onProgress) {
       const user = this.getActiveUser();
       const apiKey = this.getApiKey();
@@ -435,6 +440,31 @@
           }
         } catch (err) {
           console.warn('Backend streaming failed, using offline structured generator:', err);
+        }
+      } else if (this.hasBackend) {
+        // Live Google & Web AI Agent via POST /api/agent/research (no login required)
+        try {
+          if (onProgress) onProgress(1, `Agent searching Google & Wikipedia for "${query}"...`);
+          const res = await fetch(`${API_BASE}/api/agent/research`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(apiKey ? { 'x-api-key': apiKey } : {})
+            },
+            body: JSON.stringify({ film, query, mode, user, apiKey })
+          });
+          if (onProgress) onProgress(2, `Jotting down findings from Google & web sources...`);
+          if (res.ok) {
+            const payload = await res.json();
+            if (payload && payload.record) {
+              if (onProgress) onProgress(3, `Organizing jotted notes & citations...`);
+              await this.saveResearch(payload.record);
+              if (onProgress) onProgress(4, `Completed live Google research brief!`);
+              return payload.record;
+            }
+          }
+        } catch (err) {
+          console.warn('Live Google agent failed, falling back to local generator:', err);
         }
       }
 
@@ -608,6 +638,27 @@
         }
       } catch (e) {}
       return { authenticated: false, user: { username: this.getActiveUser() } };
+    }
+
+    getAuthToken() {
+      try {
+        return sessionStorage.getItem(STORAGE_KEY_TOKEN) || localStorage.getItem(STORAGE_KEY_TOKEN) || '';
+      } catch (e) {
+        return this._sessionToken || '';
+      }
+    }
+
+    setAuthToken(token) {
+      this._sessionToken = token || '';
+      try {
+        if (token) {
+          sessionStorage.setItem(STORAGE_KEY_TOKEN, token);
+          localStorage.setItem(STORAGE_KEY_TOKEN, token);
+        } else {
+          sessionStorage.removeItem(STORAGE_KEY_TOKEN);
+          localStorage.removeItem(STORAGE_KEY_TOKEN);
+        }
+      } catch (e) {}
     }
 
     // ── RESEARCH PROJECTS ──
