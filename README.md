@@ -1,6 +1,6 @@
 # ARIA — Adaptive Multi-Agent Research Tutor
 
-An adaptive academic research workspace with dual-backend parity (**Node.js** & **Python**), live **arXiv API** citation confirmation, dual-mode study/briefing notes, and full export to **BibTeX, Markdown, DOCX, PDF, and JSON**.
+An adaptive academic research workspace with dual-backend parity (**Node.js** & **Python**), a live multi-site web & **arXiv** research agent, dual-mode study notes & structured academic paper views, and full export to **BibTeX, Markdown, DOCX, PDF, and JSON**.
 
 ---
 
@@ -31,12 +31,19 @@ python server.py
 
 Open **http://localhost:3000** (or double-click `start-server.bat` on Windows).
 
-To enable Claude AI synthesis on the server, set `ANTHROPIC_API_KEY` in your environment (browser-entered keys stay in `sessionStorage` only and are never written to `localStorage`).
+### Environment Configuration (`.env`)
+
+Copy `.env.example` to `.env` to configure AI synthesis and optional Google Custom Search on the server (browser-entered keys stay in `sessionStorage` only and are never written to `localStorage`):
+
+- **AI Providers (optional — falls back to deterministic extractive synthesis without a key):** `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, or `ANTHROPIC_API_KEY` (with optional `GROQ_MODEL`, `DEEPSEEK_MODEL`, `ANTHROPIC_MODEL`).
+- **Google Custom Search (optional):** `GOOGLE_API_KEY` and `GOOGLE_CSE_ID` (falls back to Google News RSS, Wikipedia, DuckDuckGo, and arXiv when unset).
 
 ---
 
 ## Key Features
 
+- **Live Multi-Site Web & Academic Research Agent:** Searches Google (Custom Search API / News RSS), Wikipedia, DuckDuckGo, Wikimedia Commons, and arXiv (`POST /api/agent/research`), extracts clean prose from top pages (filtering out scripts/boilerplate), and structures findings into concepts, study pathways, and full paper sections.
+- **Dual-Mode Output (Study Notes & Research Paper):** Switch seamlessly between **Study Mode** (visual concept cards, learning pathway, interactive knowledge graph, flashcards, and self-assessment) and **Briefing / Research Paper Mode** (Abstract, Introduction, Background, Literature Review, Methodology, Structure & Formulation, Analysis, Applications, Limitations, Conclusion, and References).
 - **Live arXiv Citation Confirmation:** Queries the arXiv API (`GET /api/search/papers` and `GET /api/search/papers/confirm?id=...`) to confirm repository existence, deduplicate papers, and label unconfirmed citations transparently.
 - **Research Quality & Gap Analysis:** Computes weighted source quality scores, generates 4 structured research gap frontiers, and renders an interactive knowledge graph.
 - **Exports & History Controls:** Export individual briefs or your entire research history to **Markdown (`.md`)**, **BibTeX (`.bib`)**, **Word (`.doc`)**, **PDF**, or **JSON**, with per-user clear/delete controls.
@@ -81,10 +88,11 @@ GitHub Actions (`.github/workflows/ci.yml`) runs syntax validation, dependency-h
 | File / Directory | Purpose |
 |---|---|
 | `index.html`, `index.css`, `index-app.js` | 3D research shelf, topic modal, auth, and history drawer |
-| `research-output.html`, `research-output.css`, `research-output.js` | Dual-mode research reader, quality/gap provenance UI, and knowledge graph |
-| `storage.js` | Client storage, SSE client, and Markdown / BibTeX / DOCX / JSON exporters |
-| `server.js`, `backend_node/` | Modular Node.js backend (`config`, `auth`, `exporters`, `services`, `routes`) |
-| `server.py`, `backend_py/` | Modular Python 3 backend (`config`, `auth`, `exporters`, `services`, `routes`) |
-| `tests/parity_test.js` | Automated cross-backend parity & security suite |
-| `.github/workflows/ci.yml` | CI workflow running on every push |
-| `data/` | Isolated user auth store and per-user research histories |
+| `research-output.html`, `research-output.css`, `research-output.js` | Dual-mode research reader (Study & Paper views), quality/gap provenance UI, and knowledge graph |
+| `storage.js`, `storage-exporters.js`, `storage-templates.js` | Client storage, SSE client, domain templates, and Markdown / BibTeX / DOCX / JSON exporters |
+| `server.js`, `backend_node/` | Modular Node.js backend (`config`, `auth`, `arxiv`, `gaps`, `synthesis`, `web_agent`, `exporters`, `services`, `routes`) |
+| `server.py`, `backend_py/` | Modular Python 3 backend (`config`, `auth`, `arxiv`, `gaps`, `synthesis`, `web_agent`, `exporters`, `services`, `routes`) |
+| `tests/parity_test.js`, `tests/e2e_contract_test.js` | Automated cross-backend parity, security, contract, and E2E test suites |
+| `.env.example` | Sample environment configuration for AI providers, Google Search, and agent limits |
+| `.github/workflows/ci.yml`, `.github/dependabot.yml` | CI workflow and automated dependency/action updates |
+| `data/` | Isolated user auth store, per-user research histories, and SQLite rate-limit DB |
